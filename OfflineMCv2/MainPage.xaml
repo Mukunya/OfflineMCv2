@@ -7,9 +7,9 @@
       Background="{ThemeResource BackgroundBrush}">
   <StackPanel utu:SafeArea.Insets="VisibleBounds"
         HorizontalAlignment="Center"
-        VerticalAlignment="Center">
-    <TextBlock AutomationProperties.AutomationId="HelloTextBlock"
-          Text="Hello Uno Platform"
-          HorizontalAlignment="Center" />
+        VerticalAlignment="Center"
+        Spacing="4">
+        <TextBlock>Authentication</TextBlock>
+        <TextBox PlaceholderText="Username"></TextBox>
   </StackPanel>
 </Page>

@@ -10,6 +10,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="CmlLib.Core" />
+    <PackageReference Include="CmlLib.Core.Auth.Microsoft.Uno" />
     <PackageReference Include="Uno.WinUI" />
     <PackageReference Include="Uno.WinUI.Lottie" />
     <PackageReference Include="Uno.WinUI.DevServer" Condition="'$(Configuration)'=='Debug'" />
@@ -32,5 +34,22 @@
   <ItemGroup>
     <EmbeddedResource Include="appsettings.json" />
     <EmbeddedResource Include="appsettings.*.json" DependentUpon="appsettings.json" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <None Remove="AccountsPage.xaml" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <UpToDateCheckInput Remove="AccountsPage.xaml" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Page Update="AccountsPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
   </ItemGroup>
 </Project>

@@ -6,4 +6,9 @@ public sealed partial class MainPage : Page
     {
         this.InitializeComponent();
     }
+    
+    private void Accounts_OnClick(object sender, RoutedEventArgs e)
+    {
+        Frame.Navigate(typeof(AccountsPage));
+    }
 }

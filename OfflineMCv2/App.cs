@@ -4,7 +4,8 @@ public class App : Application
 {
     protected Window? MainWindow { get; private set; }
     protected IHost? Host { get; private set; }
-
+    
+    public static Launcher Launcher = new();
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         var builder = this.CreateBuilder(args)

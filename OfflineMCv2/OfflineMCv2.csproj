@@ -1,4 +1,4 @@
-<Project Sdk="Uno.Sdk">
+﻿<Project Sdk="Uno.Sdk">
   <PropertyGroup>
     <TargetFrameworks>$(DotNetVersion);</TargetFrameworks>
     <!-- Disabled because of https://github.com/xamarin/xamarin-macios/issues/16401-->
@@ -39,6 +39,8 @@
 
   <ItemGroup>
     <None Remove="AccountsPage.xaml" />
+    <None Remove="Assets\Icons\microsoft.jpg" />
+    <None Remove="Assets\Icons\microsoft.png" />
   </ItemGroup>
 
 
@@ -51,5 +53,35 @@
     <Page Update="AccountsPage.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Content Remove="Assets\Icons\microsoft.png" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Content Remove="Assets\Icons\microsoft.png" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Content Remove="Assets\Icons\microsoft.png" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Content Remove="Assets\Icons\microsoft.png" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Content Remove="Assets\Icons\microsoft.png" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Content Remove="Assets\Icons\microsoft.png" />
   </ItemGroup>
 </Project>

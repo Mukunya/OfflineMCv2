@@ -9,7 +9,6 @@
         HorizontalAlignment="Center"
         VerticalAlignment="Center"
         Spacing="4">
-        <TextBlock>Authentication</TextBlock>
-        <TextBox PlaceholderText="Username"></TextBox>
+    <Button Click="Accounts_OnClick" x:Name="Accounts">Accounts</Button>
   </StackPanel>
 </Page>

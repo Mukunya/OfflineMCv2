@@ -6,10 +6,18 @@
       xmlns:um="using:Uno.Material"
       Background="{ThemeResource BackgroundBrush}">
   <StackPanel utu:SafeArea.Insets="VisibleBounds"
-        HorizontalAlignment="Center"
-        VerticalAlignment="Center"
-        Spacing="4">
-    <TextBlock>Authentication</TextBlock>
-    <TextBox PlaceholderText="Username"></TextBox>
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              Spacing="4">
+    <TextBlock>Add an account</TextBlock>
+    <Grid ColumnSpacing="4">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition></ColumnDefinition>
+        <ColumnDefinition></ColumnDefinition>
+      </Grid.ColumnDefinitions>
+      <Button>Offline</Button>
+      <Button Grid.Column="1">Microsoft</Button>
+    </Grid>
+    <ItemsControl ItemsSource="{Binding Accounts}"></ItemsControl>
   </StackPanel>
 </Page>

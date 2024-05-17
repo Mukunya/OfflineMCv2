@@ -9,6 +9,7 @@ public partial class AccountsPage : Page
 {
     public AccountsPage()
     {
+        DataContext = new AccountsVM();
         InitializeComponent();
     }
 }

@@ -6,6 +6,7 @@ using System.Linq;
 using System.Runtime.InteropServices.ComTypes;
 using System.Text;
 using System.Threading.Tasks;
+using Windows.UI.Core;
 using CmlLib.Core.Auth;
 using Newtonsoft.Json;
 
@@ -51,14 +52,19 @@ namespace OfflineMCv2
             AddOfflineAccount = new RelayCommand(_ =>
             {
                 if (OfflineAccountName == "" || OfflineAccountName.Contains(' ')) return;
-                Accounts.Add(new MSession(OfflineAccountName,"offline_token", new Guid().ToString()) {UserType = "Offline"});
+                Accounts.Add(new MSession(OfflineAccountName,"offline_token", Guid.NewGuid().ToString()) {UserType = "Offline"});
                 OfflineAccountDialogOpen = false;
                 OfflineAccountName = "";
                 File.WriteAllText("accounts.json",JsonConvert.SerializeObject(Accounts.ToArray()));
             });
             DeleteAccount = new RelayCommand(p =>
             {
+
                 MSession? a = p as MSession;
+                if (App.Launcher.SelectedAccount.UUID == a.UUID)
+                {
+                    App.Launcher.SelectedAccount = null;
+                }
                 if (a != null)
                 {
                     Accounts.Remove(a);
@@ -69,7 +75,10 @@ namespace OfflineMCv2
             ChooseAccount = new RelayCommand(p =>
             {
                 App.Launcher.SelectedAccount = p as MSession;
-                App.RootFrame.Navigate(typeof(MainPage));
+                App.Dispatcher.RunAsync(CoreDispatcherPriority.High,()=>{
+                    App.RootFrame.Navigate(typeof(MainPage));
+                });
+               
             });
             if (File.Exists("accounts.json"))
             {

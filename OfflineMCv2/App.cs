@@ -1,3 +1,8 @@
+using System.Drawing;
+using Windows.UI.Core;
+using Windows.UI.ViewManagement;
+using Size = Windows.Foundation.Size;
+
 namespace OfflineMCv2;
 
 public class App : Application
@@ -7,6 +12,7 @@ public class App : Application
     
     public static Launcher Launcher = new();
     public static Frame RootFrame => (Current as App).MainWindow.Content as Frame;
+    public static CoreDispatcher Dispatcher =>(Current as App).MainWindow.Dispatcher;
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         var builder = this.CreateBuilder(args)
@@ -62,7 +68,6 @@ public class App : Application
 #if DEBUG
         MainWindow.EnableHotReload();
 #endif
-
         Host = builder.Build();
 
         // Do not repeat app initialization when the Window already has content,

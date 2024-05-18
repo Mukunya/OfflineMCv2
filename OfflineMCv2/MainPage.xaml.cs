@@ -4,6 +4,7 @@ public sealed partial class MainPage : Page
 {
     public MainPage()
     {
+        DataContext = new MainPageVM();
         this.InitializeComponent();
     }
     

@@ -3,21 +3,65 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:local="using:OfflineMCv2"
       xmlns:utu="using:Uno.Toolkit.UI"
-      xmlns:um="using:Uno.Material"
       Background="{ThemeResource BackgroundBrush}">
-  <StackPanel utu:SafeArea.Insets="VisibleBounds"
-              HorizontalAlignment="Center"
-              VerticalAlignment="Center"
-              Spacing="4">
-    <TextBlock>Add an account</TextBlock>
-    <Grid ColumnSpacing="4">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition></ColumnDefinition>
-        <ColumnDefinition></ColumnDefinition>
-      </Grid.ColumnDefinitions>
-      <Button>Offline</Button>
-      <Button Grid.Column="1">Microsoft</Button>
-    </Grid>
-    <ItemsControl ItemsSource="{Binding Accounts}"></ItemsControl>
-  </StackPanel>
+  <Page.Resources>
+    <local:BooleanToVisibilityConverter x:Key="btvc"></local:BooleanToVisibilityConverter>
+  </Page.Resources>
+  <Grid>
+    <StackPanel utu:SafeArea.Insets="VisibleBounds"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Spacing="4"
+                Background="#111" CornerRadius="4"
+                Padding="16">
+      <TextBlock FontSize="20">Add an account</TextBlock>
+      <Grid ColumnSpacing="4">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"></ColumnDefinition>
+          <ColumnDefinition Width="*"></ColumnDefinition>
+        </Grid.ColumnDefinitions>
+        <Button HorizontalAlignment="Stretch" Command="{Binding ToggleOfflineDialog}">Offline</Button>
+        <Button Grid.Column="1" HorizontalAlignment="Stretch">Microsoft</Button>
+      </Grid>
+      <TextBlock Margin="0,16,0,0" FontSize="20">Accounts:</TextBlock>
+      <ListView ItemsSource="{Binding Accounts}">
+          <ListView.ItemTemplate>
+            <DataTemplate>
+              <ListViewItem>
+                <ListViewItem.Content>
+                  <Grid ColumnSpacing="4">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*"></ColumnDefinition>
+                      <ColumnDefinition Width="Auto"></ColumnDefinition>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock FontSize="16" Text="{Binding Username}"></TextBlock>
+                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Foreground="#ddd" Text="{Binding UserType}"></TextBlock>
+                  </Grid>
+                </ListViewItem.Content>
+              </ListViewItem>
+            </DataTemplate>
+          </ListView.ItemTemplate>
+      </ListView>
+    </StackPanel>
+    <ContentDialog Visibility="{Binding Converter={StaticResource btvc}, Path=OfflineAccountDialogOpen}">
+      <Grid ColumnSpacing="4" RowSpacing="16">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition></ColumnDefinition>
+          <ColumnDefinition></ColumnDefinition>
+          <ColumnDefinition></ColumnDefinition>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"></RowDefinition>
+          <RowDefinition Height="Auto"></RowDefinition>
+          <RowDefinition Height="Auto"></RowDefinition>
+        </Grid.RowDefinitions>
+        <TextBlock Grid.ColumnSpan="3" FontSize="20">
+          Add offline account
+        </TextBlock>
+        <TextBox Grid.Row="1" Grid.ColumnSpan="3" PlaceholderText="Username" Text="{Binding OfflineAccountName,Mode=TwoWay}"></TextBox>
+        <Button Grid.Column="1" Grid.Row="2" HorizontalAlignment="Stretch" Command="{Binding ToggleOfflineDialog}">Cancel</Button>
+        <Button Grid.Column="2" Grid.Row="2" HorizontalAlignment="Stretch" Command="{Binding AddOfflineAccount}">Add</Button>
+      </Grid>
+    </ContentDialog>
+  </Grid>
 </Page>

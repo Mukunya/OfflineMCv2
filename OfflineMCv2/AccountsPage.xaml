@@ -3,7 +3,7 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:local="using:OfflineMCv2"
       xmlns:utu="using:Uno.Toolkit.UI"
-      Background="{ThemeResource BackgroundBrush}">
+      Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
   <Page.Resources>
     <local:BooleanToVisibilityConverter x:Key="btvc"></local:BooleanToVisibilityConverter>
   </Page.Resources>
@@ -11,8 +11,7 @@
     <StackPanel utu:SafeArea.Insets="VisibleBounds"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
-                Spacing="4"
-                Background="#111" CornerRadius="4"
+                Spacing="4" CornerRadius="4"
                 Padding="16"
                 Width="256">
       <TextBlock FontSize="20">Add an account</TextBlock>

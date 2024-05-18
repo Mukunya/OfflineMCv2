@@ -41,7 +41,11 @@
     <None Remove="AccountsPage.xaml" />
     <None Remove="Assets\Icons\microsoft.jpg" />
     <None Remove="Assets\Icons\microsoft.png" />
+<<<<<<< HEAD
     <None Remove="SettingsPage.xaml" />
+=======
+    <None Remove="VersionsPage.xaml" />
+>>>>>>> 7a0130e (added department)
   </ItemGroup>
 
 
@@ -88,12 +92,20 @@
 
 
   <ItemGroup>
+<<<<<<< HEAD
     <UpToDateCheckInput Remove="SettingsPage.xaml" />
+=======
+    <UpToDateCheckInput Remove="VersionsPage.xaml" />
+>>>>>>> 7a0130e (added department)
   </ItemGroup>
 
 
   <ItemGroup>
+<<<<<<< HEAD
     <Page Update="SettingsPage.xaml">
+=======
+    <Page Update="VersionsPage.xaml">
+>>>>>>> 7a0130e (added department)
       <Generator>MSBuild:Compile</Generator>
     </Page>
   </ItemGroup>

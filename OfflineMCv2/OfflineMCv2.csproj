@@ -41,6 +41,7 @@
     <None Remove="AccountsPage.xaml" />
     <None Remove="Assets\Icons\microsoft.jpg" />
     <None Remove="Assets\Icons\microsoft.png" />
+    <None Remove="SettingsPage.xaml" />
   </ItemGroup>
 
 
@@ -83,5 +84,17 @@
 
   <ItemGroup>
     <Content Remove="Assets\Icons\microsoft.png" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <UpToDateCheckInput Remove="SettingsPage.xaml" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Page Update="SettingsPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
   </ItemGroup>
 </Project>

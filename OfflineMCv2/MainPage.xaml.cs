@@ -11,4 +11,8 @@ public sealed partial class MainPage : Page
     {
         Frame.Navigate(typeof(AccountsPage));
     }
+    private void Settings_OnClick(object sender, RoutedEventArgs e)
+    {
+        Frame.Navigate(typeof(SettingsPage));
+    }
 }

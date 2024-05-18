@@ -6,6 +6,7 @@ public class App : Application
     protected IHost? Host { get; private set; }
     
     public static Launcher Launcher = new();
+    public static Frame RootFrame => (Current as App).MainWindow.Content as Frame;
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         var builder = this.CreateBuilder(args)

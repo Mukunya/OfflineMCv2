@@ -13,7 +13,8 @@
                 VerticalAlignment="Center"
                 Spacing="4"
                 Background="#111" CornerRadius="4"
-                Padding="16">
+                Padding="16"
+                Width="256">
       <TextBlock FontSize="20">Add an account</TextBlock>
       <Grid ColumnSpacing="4">
         <Grid.ColumnDefinitions>
@@ -21,10 +22,10 @@
           <ColumnDefinition Width="*"></ColumnDefinition>
         </Grid.ColumnDefinitions>
         <Button HorizontalAlignment="Stretch" Command="{Binding ToggleOfflineDialog}">Offline</Button>
-        <Button Grid.Column="1" HorizontalAlignment="Stretch">Microsoft</Button>
+        <Button Grid.Column="1" HorizontalAlignment="Stretch" IsEnabled="False">Microsoft</Button>
       </Grid>
-      <TextBlock Margin="0,16,0,0" FontSize="20">Accounts:</TextBlock>
-      <ListView ItemsSource="{Binding Accounts}">
+      <TextBlock Margin="0,16,0,0" FontSize="20">Choose an option:</TextBlock>
+      <ListView ItemsSource="{Binding Accounts}" SelectionMode="None" IsItemClickEnabled="True" ItemClickCommand="{Binding ChooseAccount}">
           <ListView.ItemTemplate>
             <DataTemplate>
               <ListViewItem>
@@ -33,9 +34,13 @@
                     <Grid.ColumnDefinitions>
                       <ColumnDefinition Width="*"></ColumnDefinition>
                       <ColumnDefinition Width="Auto"></ColumnDefinition>
+                      <ColumnDefinition Width="Auto"></ColumnDefinition>
                     </Grid.ColumnDefinitions>
-                    <TextBlock FontSize="16" Text="{Binding Username}"></TextBlock>
+                    <TextBlock VerticalAlignment="Center" FontSize="16" Text="{Binding Username}"></TextBlock>
                     <TextBlock Grid.Column="1" VerticalAlignment="Center" Foreground="#ddd" Text="{Binding UserType}"></TextBlock>
+                    <Button Grid.Column="2" VerticalAlignment="Center" Command="{Binding RelativeSource={RelativeSource TemplatedParent},Path=DataContext.DeleteAccount}" CommandParameter="{Binding}">
+                      <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" Glyph="&#xe74d;"/>
+                    </Button>
                   </Grid>
                 </ListViewItem.Content>
               </ListViewItem>

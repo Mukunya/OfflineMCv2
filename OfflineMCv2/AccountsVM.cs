@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Linq;
 using System.Runtime.InteropServices.ComTypes;
 using System.Text;
@@ -37,21 +38,38 @@ namespace OfflineMCv2
         }
         public ICommand ToggleOfflineDialog { get; }
         public ICommand AddOfflineAccount { get; }
+        public ICommand DeleteAccount { get; }
+        public ICommand ChooseAccount { get; }
         
         public AccountsVM()
         {
-            ToggleOfflineDialog = new RelayCommand(() =>
+            ToggleOfflineDialog = new RelayCommand(_ =>
             {
                 OfflineAccountDialogOpen = !OfflineAccountDialogOpen;
                 OfflineAccountName = "";
             });
-            AddOfflineAccount = new RelayCommand(() =>
+            AddOfflineAccount = new RelayCommand(_ =>
             {
                 if (OfflineAccountName == "" || OfflineAccountName.Contains(' ')) return;
                 Accounts.Add(new MSession(OfflineAccountName,"offline_token", new Guid().ToString()) {UserType = "Offline"});
                 OfflineAccountDialogOpen = false;
                 OfflineAccountName = "";
                 File.WriteAllText("accounts.json",JsonConvert.SerializeObject(Accounts.ToArray()));
+            });
+            DeleteAccount = new RelayCommand(p =>
+            {
+                MSession? a = p as MSession;
+                if (a != null)
+                {
+                    Accounts.Remove(a);
+                    File.WriteAllText("accounts.json", JsonConvert.SerializeObject(Accounts.ToArray()));
+                }
+
+            });
+            ChooseAccount = new RelayCommand(p =>
+            {
+                App.Launcher.SelectedAccount = p as MSession;
+                App.RootFrame.Navigate(typeof(MainPage));
             });
             if (File.Exists("accounts.json"))
             {

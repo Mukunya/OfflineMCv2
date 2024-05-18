@@ -9,7 +9,7 @@ public sealed partial class MainPage : Page
     
     private void Accounts_OnClick(object sender, RoutedEventArgs e)
     {
-        Frame.Navigate(typeof(VersionsPage));
+        Frame.Navigate(typeof(AccountsPage));
     }
     private void Settings_OnClick(object sender, RoutedEventArgs e)
     {

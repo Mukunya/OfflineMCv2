@@ -12,4 +12,8 @@ public partial class AccountsPage : Page
         DataContext = new AccountsVM();
         InitializeComponent();
     }
+    private void Back_OnClick(object sender, RoutedEventArgs e)
+    {
+        Frame.Navigate(typeof(MainPage));
+    }
 }

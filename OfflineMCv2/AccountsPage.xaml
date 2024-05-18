@@ -7,14 +7,23 @@
   <Page.Resources>
     <local:BooleanToVisibilityConverter x:Key="btvc"></local:BooleanToVisibilityConverter>
   </Page.Resources>
-  <Grid>
+  <Grid HorizontalAlignment="Center" VerticalAlignment="Center"  CornerRadius="4" Background="#111" RowSpacing="4">
     <StackPanel utu:SafeArea.Insets="VisibleBounds"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
                 Spacing="4" CornerRadius="4"
                 Padding="16"
                 Width="256">
-      <TextBlock FontSize="20">Add an account</TextBlock>
+      <Grid  HorizontalAlignment="Stretch" VerticalAlignment="Center" ColumnSpacing="12">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="35" />
+          <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+          <Button Grid.Column="0" x:Name="Back" Click="Back_OnClick" Width="35">
+            <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" Glyph="&#xE76B;" />
+          </Button>
+          <TextBlock Grid.Column="1" FontSize="20" VerticalAlignment="Center">Add an account</TextBlock>
+      </Grid>
       <Grid ColumnSpacing="4">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*"></ColumnDefinition>
@@ -23,7 +32,7 @@
         <Button HorizontalAlignment="Stretch" Command="{Binding ToggleOfflineDialog}">Offline</Button>
         <Button Grid.Column="1" HorizontalAlignment="Stretch" IsEnabled="False">Microsoft</Button>
       </Grid>
-      <TextBlock Margin="0,16,0,0" FontSize="20">Choose an option:</TextBlock>
+      <TextBlock Margin="0,16,0,0" FontSize="20" TextAlignment="Center">Choose an option:</TextBlock>
       <ListView ItemsSource="{Binding Accounts}" SelectionMode="None" IsItemClickEnabled="True" ItemClickCommand="{Binding ChooseAccount}">
           <ListView.ItemTemplate>
             <DataTemplate>

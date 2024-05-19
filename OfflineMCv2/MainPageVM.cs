@@ -110,7 +110,7 @@ namespace OfflineMCv2
                     Accounts.Remove(Accounts.First(o=>o.UUID == uuid));
                     File.WriteAllText("accounts.json", JsonConvert.SerializeObject(Accounts.ToArray()));
                     App.Dispatcher.RunAsync(CoreDispatcherPriority.High, () => {
-                        App.RootFrame.Navigate(typeof(AccountsPage));
+                        App.Navigate(typeof(AccountsPage));
                     });
                 }
                 else

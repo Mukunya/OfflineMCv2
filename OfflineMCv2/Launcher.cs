@@ -132,7 +132,7 @@ namespace OfflineMCv2
         public event EventHandler Exited;
         public async Task Launch()
         {
-            App.RootFrame.Navigate(typeof(ConsolePage));
+            App.Navigate(typeof(ConsolePage));
             if (LaunchOption.JavaPath == "included")
             {
                 LaunchOption.JavaPath = SelectedVersion.JavaBinaryPath;
@@ -149,7 +149,7 @@ namespace OfflineMCv2
                 Exited?.Invoke(this,e);
                 App.Dispatcher.RunAsync(CoreDispatcherPriority.High, () =>
                 {
-                    App.RootFrame.Navigate(typeof(MainPage));
+                    App.Navigate(typeof(MainPage));
                 });
             };
             util.StartWithEvents();

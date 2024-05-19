@@ -12,6 +12,12 @@ public class App : Application
     
     public static Launcher Launcher = new();
     public static Frame RootFrame => (Current as App).MainWindow.Content as Frame;
+    
+    public static void Navigate(Type pageType)
+    {
+        RootFrame.Navigate(pageType);
+        GC.Collect();
+    }
     public static CoreDispatcher Dispatcher =>(Current as App).MainWindow.Dispatcher;
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {

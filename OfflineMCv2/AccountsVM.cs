@@ -82,7 +82,7 @@ namespace OfflineMCv2
             {
                 App.Launcher.SelectedAccount = p as MSession;
                 App.Dispatcher.RunAsync(CoreDispatcherPriority.High,()=>{
-                    App.RootFrame.Navigate(typeof(MainPage));
+                    App.Navigate(typeof(MainPage));
                 });
                
             });

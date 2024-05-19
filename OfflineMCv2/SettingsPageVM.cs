@@ -75,7 +75,7 @@ public class SettingsPageVM:ViewModel
             App.Dispatcher.RunAsync(CoreDispatcherPriority.High, () =>
             {
                 Save();
-                App.RootFrame.Navigate(typeof(MainPage));
+                App.Navigate(typeof(MainPage));
             });
         });
     }

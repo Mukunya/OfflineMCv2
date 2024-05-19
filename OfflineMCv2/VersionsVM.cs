@@ -185,7 +185,7 @@ public class VersionsVM : ViewModel
         {
             App.Launcher.SelectedVersion = (version as MVersionMetadata)?.GetVersion();
             App.Dispatcher.RunAsync(CoreDispatcherPriority.High, () => {
-                App.RootFrame.Navigate(typeof(MainPage));
+                App.Navigate(typeof(MainPage));
             });
         });
     }

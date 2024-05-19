@@ -40,8 +40,11 @@ namespace OfflineMCv2
             get => selectedVersion;
             set
             {
+                if (selectedVersion?.Id != value?.Id)
+                {
+                    File.WriteAllText("version.txt", selectedVersion?.Id);
+                }
                 selectedVersion = value;
-                File.WriteAllText("version.txt", selectedVersion?.Id);
             }
         }
         
@@ -96,7 +99,7 @@ namespace OfflineMCv2
             LaunchOption = new MLaunchOption()
             {
                 DockName = RuntimeInformation.IsOSPlatform(OSPlatform.OSX) ? "Meinkampf" : null,
-                JavaPath = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? Path.Runtime + "/java-runtime-gamma/bin/java.exe" : "java"
+                JavaPath = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "included" : "java"
             };
         }
         void Downloader_ChangeProgress(object? _, ProgressChangedEventArgs e) => ProgressChanged?.Invoke(this, e);
@@ -118,6 +121,10 @@ namespace OfflineMCv2
         
         public async Task Launch()
         {
+            if (LaunchOption.JavaPath == "included")
+            {
+                LaunchOption.JavaPath = SelectedVersion.JavaBinaryPath;
+            }
             LaunchOption.Session = SelectedAccount;
             Process p = await CMLauncher.CreateProcessAsync(SelectedVersion, LaunchOption, false);
             ProcessUtil util = new ProcessUtil(p);

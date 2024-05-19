@@ -155,7 +155,10 @@ public class VersionsVM : ViewModel
         {
             if ((version as MVersionMetadata) == null) return;
             var localVersion = ((MVersionMetadata)version).Path;
-            
+            if (App.Launcher.SelectedVersion?.Id == ((MVersionMetadata)version).GetVersion().Id)
+            {
+                App.Launcher.SelectedVersion = null;
+            }
             RecursiveDelete(new FileInfo(localVersion).Directory);
             void RecursiveDelete(DirectoryInfo baseDir)
             {

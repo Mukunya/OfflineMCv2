@@ -30,7 +30,7 @@
           <ColumnDefinition Width="*"></ColumnDefinition>
         </Grid.ColumnDefinitions>
         <Button HorizontalAlignment="Stretch" Command="{Binding ToggleOfflineDialog}">Offline</Button>
-        <Button Grid.Column="1" HorizontalAlignment="Stretch" IsEnabled="False">Microsoft</Button>
+        <Button Grid.Column="1" HorizontalAlignment="Stretch" Command="{Binding MicrosoftAccount}">Microsoft</Button>
       </Grid>
       <TextBlock Margin="0,16,0,0" FontSize="20" TextAlignment="Center">Choose an option:</TextBlock>
       <ListView ItemsSource="{Binding Accounts}" SelectionMode="None" IsItemClickEnabled="True" ItemClickCommand="{Binding ChooseAccount}">

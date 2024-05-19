@@ -3,12 +3,19 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Runtime.InteropServices.JavaScript;
 using System.Text;
 using System.Threading.Tasks;
+using Windows.Media.Protection.PlayReady;
+using Windows.UI.Popups;
 using CmlLib.Core.Auth;
 using CmlLib.Core.Files;
 using CmlLib.Core.Version;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Windows.UI.Core;
 
 namespace OfflineMCv2
 {
@@ -17,6 +24,7 @@ namespace OfflineMCv2
 
         private string? _imageUrl;
         private bool _showImage;
+        public ObservableCollection<MSession> Accounts { get; set; } = [];
         public bool ShowImage
         {
             get => _showImage;
@@ -80,9 +88,35 @@ namespace OfflineMCv2
             }
             
 
-            PlayCommand = new RelayCommand(_ =>
+            PlayCommand = new RelayCommand(async _ =>
             {
-                App.Launcher.Launch();
+                HttpClient client = new HttpClient();
+                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", SelectedAccount.AccessToken);
+                var response = client.GetAsync("https://api.minecraftservices.com/minecraft/profile").Result;
+                var responseContent = response.Content.ReadAsStringAsync().Result;
+                
+                if (response.StatusCode == HttpStatusCode.Unauthorized)
+                {
+                    MessageDialog dialog = new MessageDialog("Please log again!", "Authentication Error");
+                    dialog.ShowAsync();
+                    var uuid = SelectedAccount.UUID;
+                    App.Launcher.SelectedAccount = null;
+                    OnPropertyChanged(nameof(SelectedAccount));
+                    Accounts.Clear();
+                    foreach (var item in JsonConvert.DeserializeObject<MSession[]>(File.ReadAllText("accounts.json")))
+                    {
+                        Accounts.Add(item);
+                    }
+                    Accounts.Remove(Accounts.First(o=>o.UUID == uuid));
+                    File.WriteAllText("accounts.json", JsonConvert.SerializeObject(Accounts.ToArray()));
+                    App.Dispatcher.RunAsync(CoreDispatcherPriority.High, () => {
+                        App.RootFrame.Navigate(typeof(AccountsPage));
+                    });
+                }
+                else
+                {
+                    App.Launcher.Launch();
+                }
             });
         }
 

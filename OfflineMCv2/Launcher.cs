@@ -96,11 +96,19 @@ namespace OfflineMCv2
                     File.Delete("version.txt");
                 }
             }
-            LaunchOption = new MLaunchOption()
+            if (File.Exists(SettingsPageVM.SettingsFile))
             {
-                DockName = RuntimeInformation.IsOSPlatform(OSPlatform.OSX) ? "Meinkampf" : null,
-                JavaPath = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "included" : "java"
-            };
+                using (Stream s = File.OpenRead(SettingsPageVM.SettingsFile))
+                {
+                     LaunchOption = JsonConvert.DeserializeObject<MLaunchOption>(s.ReadToEnd());
+                }
+                LaunchOption.DockName = RuntimeInformation.IsOSPlatform(OSPlatform.OSX) ? "Meinkampf" : null;
+            }
+            else
+            {
+                LaunchOption = new MLaunchOption();
+                LaunchOption.JavaPath = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "included" : "java";
+            }
         }
         void Downloader_ChangeProgress(object? _, ProgressChangedEventArgs e) => ProgressChanged?.Invoke(this, e);
         void Downloader_ChangeFile(DownloadFileChangedEventArgs e) => FileChanged?.Invoke(this, e);

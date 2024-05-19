@@ -8,11 +8,13 @@ using System.Threading.Tasks;
 using CmlLib.Core.Auth;
 using CmlLib.Core.Files;
 using CmlLib.Core.Version;
+using Newtonsoft.Json.Linq;
 
 namespace OfflineMCv2
 {
     public class MainPageVM:ViewModel
     {
+
         private string? _imageUrl;
         private bool _showImage;
         public bool ShowImage
@@ -76,6 +78,8 @@ namespace OfflineMCv2
                 ShowImage = true;
                 ImageUrl = "ms-appx:///OfflineMCv2/Assets/default.png";
             }
+            
+
             PlayCommand = new RelayCommand(_ =>
             {
                 App.Launcher.Launch();

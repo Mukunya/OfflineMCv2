@@ -21,7 +21,7 @@
         <ColumnDefinition/>
       </Grid.ColumnDefinitions>
 
-      <Button Grid.Column="0" x:Name="Back" Click="Back_OnClick" Width="35">
+      <Button Grid.Column="0" x:Name="Back" Command="{Binding Back}" Width="35">
         <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" Glyph="&#xE76B;" />
       </Button>
 
@@ -33,7 +33,7 @@
         <ColumnDefinition />
       </Grid.ColumnDefinitions>
       <TextBlock Grid.Column="0" Text="Maximum RAM in MB" TextAlignment="Center" VerticalAlignment="Center"></TextBlock>
-      <NumberBox Grid.Column="1"></NumberBox>
+      <NumberBox Grid.Column="1" Value="{Binding MaximumRam, Mode=TwoWay}"></NumberBox>
     </Grid>
     <Grid Grid.Row="2" HorizontalAlignment="Stretch" VerticalAlignment="Center" ColumnSpacing="4">
       <Grid.ColumnDefinitions>
@@ -41,15 +41,15 @@
         <ColumnDefinition />
       </Grid.ColumnDefinitions>
       <TextBlock Grid.Column="0" Text="Minimum RAM in MB" TextAlignment="Center" VerticalAlignment="Center"></TextBlock>
-      <NumberBox Grid.Column="1"></NumberBox>
+      <NumberBox Grid.Column="1" Value="{Binding MinimumRam, Mode=TwoWay}"></NumberBox>
     </Grid>
     <Grid Grid.Row="3" HorizontalAlignment="Stretch" VerticalAlignment="Center" ColumnSpacing="4" Margin="4 0 4 0">
       <Grid.ColumnDefinitions>
         <ColumnDefinition />
         <ColumnDefinition />
       </Grid.ColumnDefinitions>
-        <CheckBox Grid.Column="0">Fullscreen</CheckBox>
-        <CheckBox Grid.Column="1">Fullscreen</CheckBox>
+      <CheckBox Grid.Column="0" IsChecked="{Binding Fullscreen, Mode=TwoWay}">Fullscreen</CheckBox>
+      <CheckBox Grid.Column="1">Use system Java</CheckBox>
     </Grid>
   </Grid>
 </Page>

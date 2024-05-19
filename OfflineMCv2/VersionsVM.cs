@@ -169,7 +169,15 @@ public class VersionsVM : ViewModel
                 {
                     RecursiveDelete(dir);
                 }
-                baseDir.Delete(true);
+                
+                try
+                {
+                    baseDir.Delete(true);
+                }
+                catch (Exception ex) 
+                {
+                    Console.WriteLine(ex+"fallosz");
+                }
             }
             LoadLocalVersions();
         });

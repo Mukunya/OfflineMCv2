@@ -69,7 +69,7 @@ namespace OfflineMCv2
             if (App.Launcher.SelectedAccount?.UserType == "Microsoft")
             {
                 ShowImage = true;
-                ImageUrl = "https://mc-heads.net/avatar/577f19ffc321450fa8ec8e36dcb64448/32/nohelm.png";
+                ImageUrl = "https://mc-heads.net/avatar/"+ App.Launcher.SelectedAccount.UUID.Replace("-","") + "/32/nohelm.png";
             }
             else
             {

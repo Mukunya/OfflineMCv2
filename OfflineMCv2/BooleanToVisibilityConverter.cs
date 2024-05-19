@@ -29,6 +29,12 @@ public class BooleanInvertConverter : IValueConverter
     
     public object ConvertBack(object v, Type t, object p, string l) => !(bool)v;
 }
+public class HalfConverter : IValueConverter
+{
+    public object Convert(object v, Type t, object p, string l) => (v as double? ?? 0) / 2;
+    
+    public object ConvertBack(object v, Type t, object p, string l) => (v as double? ?? 0) * 2;
+}
 
 public class NullToVisibilityConverter : IValueConverter
 {

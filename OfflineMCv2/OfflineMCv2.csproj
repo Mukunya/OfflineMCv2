@@ -48,6 +48,7 @@
     <None Remove="Assets\default.png" />
     <None Remove="Assets\Icons\microsoft.jpg" />
     <None Remove="Assets\Icons\microsoft.png" />
+    <None Remove="ConsolePage.xaml" />
     <None Remove="SettingsPage.xaml" />
     <None Remove="StringToVisibilityConverter.xaml" />
     <None Remove="VersionsPage.xaml" />
@@ -219,5 +220,17 @@
 
   <ItemGroup>
     <Page Remove="StringToVisibilityConverter.xaml" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <UpToDateCheckInput Remove="ConsolePage.xaml" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Page Update="ConsolePage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
   </ItemGroup>
 </Project>

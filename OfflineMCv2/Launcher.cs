@@ -16,6 +16,7 @@ using CmlLib.Core.VersionMetadata;
 using Newtonsoft.Json;
 using Uno;
 using Windows.System;
+using Windows.UI.Core;
 using CmlLib.Utils;
 
 namespace OfflineMCv2
@@ -127,8 +128,11 @@ namespace OfflineMCv2
             CMLauncher.GameFileCheckers.AssetFileChecker = assetChecker;
         }
         
+        public event EventHandler<string> OutputReceived;
+        public event EventHandler Exited;
         public async Task Launch()
         {
+            App.RootFrame.Navigate(typeof(ConsolePage));
             if (LaunchOption.JavaPath == "included")
             {
                 LaunchOption.JavaPath = SelectedVersion.JavaBinaryPath;
@@ -136,7 +140,18 @@ namespace OfflineMCv2
             LaunchOption.Session = SelectedAccount;
             Process p = await CMLauncher.CreateProcessAsync(SelectedVersion, LaunchOption, false);
             ProcessUtil util = new ProcessUtil(p);
-            util.OutputReceived += (s, e) => { Console.WriteLine(e); };
+            util.OutputReceived += (s, e) =>
+            {
+                OutputReceived?.Invoke(this,e);
+            };
+            util.Exited += (s, e) =>
+            {
+                Exited?.Invoke(this,e);
+                App.Dispatcher.RunAsync(CoreDispatcherPriority.High, () =>
+                {
+                    App.RootFrame.Navigate(typeof(MainPage));
+                });
+            };
             util.StartWithEvents();
         }
     }

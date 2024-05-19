@@ -44,6 +44,8 @@ namespace OfflineMCv2
                 File.WriteAllText("version.txt", selectedVersion?.Id);
             }
         }
+        
+        public MLaunchOption LaunchOption;
         public MinecraftPath Path;
         public CMLauncher CMLauncher;
         public LocalVersionLoader LocalVersionLoader;
@@ -91,6 +93,11 @@ namespace OfflineMCv2
                     File.Delete("version.txt");
                 }
             }
+            LaunchOption = new MLaunchOption()
+            {
+                DockName = RuntimeInformation.IsOSPlatform(OSPlatform.OSX) ? "Meinkampf" : null,
+                JavaPath = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? Path.Runtime + "/java-runtime-gamma/bin/java.exe" : "java"
+            };
         }
         void Downloader_ChangeProgress(object? _, ProgressChangedEventArgs e) => ProgressChanged?.Invoke(this, e);
         void Downloader_ChangeFile(DownloadFileChangedEventArgs e) => FileChanged?.Invoke(this, e);
@@ -111,15 +118,10 @@ namespace OfflineMCv2
         
         public async Task Launch()
         {
-            var launchOption = new MLaunchOption()
-            {
-                Session = SelectedAccount,
-                DockName = "Meinkampf"
-            };
-            Process p = await CMLauncher.CreateProcessAsync(SelectedVersion, launchOption, false);
+            LaunchOption.Session = SelectedAccount;
+            Process p = await CMLauncher.CreateProcessAsync(SelectedVersion, LaunchOption, false);
             ProcessUtil util = new ProcessUtil(p);
             util.OutputReceived += (s, e) => { Console.WriteLine(e); };
-            util.Exited += (s, e) => { Environment.Exit(0); };
             util.StartWithEvents();
         }
     }

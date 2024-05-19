@@ -12,13 +12,16 @@
       <RowDefinition></RowDefinition>
       <RowDefinition></RowDefinition>
     </Grid.RowDefinitions>
-    <Grid  VerticalAlignment="Center" ColumnSpacing="4" Padding="4">
+    <Grid  VerticalAlignment="Center" ColumnSpacing="16" Padding="4">
       <Grid.ColumnDefinitions>
-        <ColumnDefinition />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto"/>
         <ColumnDefinition />
       </Grid.ColumnDefinitions>
-      <TextBlock Text="{Binding SelectedAccount.Username}" x:Name="Account"></TextBlock>
-      <TextBlock Grid.Column="1" Text="{Binding SelectedAccount.UserType}" x:Name="Type" HorizontalAlignment="Right" Opacity="0.50"></TextBlock>
+      <Image Source="{Binding ImageUrl, Mode=OneWay}"
+             Visibility="{Binding ShowImage}" Width="20" Height="20"/>
+      <TextBlock  Grid.Column="1" Text="{Binding SelectedAccount.Username}" x:Name="Account"></TextBlock>
+      <TextBlock Grid.Column="2" Text="{Binding SelectedAccount.UserType}" x:Name="Type" HorizontalAlignment="Right" Opacity="0.50"></TextBlock>
     </Grid>
     <ComboBox Grid.Row="1" Width="200" HorizontalAlignment="Stretch" Margin="0 8 0 8" ItemsSource="{Binding Versions}" SelectedItem="{Binding SelectedVersion, Mode=TwoWay}"></ComboBox>
     <Button Grid.Row="2" Height="50" HorizontalAlignment="Stretch"  x:Name="Play" Command="{Binding PlayCommand}">Play</Button>

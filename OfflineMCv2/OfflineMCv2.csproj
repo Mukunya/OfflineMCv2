@@ -38,10 +38,17 @@
 
 
   <ItemGroup>
+    <Compile Remove="StringToVisibilityConverter.xaml.cs" />
+  </ItemGroup>
+
+
+  <ItemGroup>
     <None Remove="AccountsPage.xaml" />
+    <None Remove="Assets\default.png" />
     <None Remove="Assets\Icons\microsoft.jpg" />
     <None Remove="Assets\Icons\microsoft.png" />
     <None Remove="SettingsPage.xaml" />
+    <None Remove="StringToVisibilityConverter.xaml" />
     <None Remove="VersionsPage.xaml" />
   </ItemGroup>
 
@@ -106,5 +113,110 @@
 
       <Generator>MSBuild:Compile</Generator>
     </Page>
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Page Remove="StringToVisibilityConverter.xaml" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Page Remove="StringToVisibilityConverter.xaml" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Page Remove="StringToVisibilityConverter.xaml" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Page Remove="StringToVisibilityConverter.xaml" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Page Remove="StringToVisibilityConverter.xaml" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Page Remove="StringToVisibilityConverter.xaml" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Page Remove="StringToVisibilityConverter.xaml" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Page Remove="StringToVisibilityConverter.xaml" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Page Remove="StringToVisibilityConverter.xaml" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Page Remove="StringToVisibilityConverter.xaml" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Page Remove="StringToVisibilityConverter.xaml" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Page Remove="StringToVisibilityConverter.xaml" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Page Remove="StringToVisibilityConverter.xaml" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Page Remove="StringToVisibilityConverter.xaml" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Page Remove="StringToVisibilityConverter.xaml" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Page Remove="StringToVisibilityConverter.xaml" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Page Remove="StringToVisibilityConverter.xaml" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Page Remove="StringToVisibilityConverter.xaml" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Page Remove="StringToVisibilityConverter.xaml" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Page Remove="StringToVisibilityConverter.xaml" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Page Remove="StringToVisibilityConverter.xaml" />
   </ItemGroup>
 </Project>

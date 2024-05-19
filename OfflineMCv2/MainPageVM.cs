@@ -1,16 +1,40 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using CmlLib.Core.Auth;
+using CmlLib.Core.Files;
 using CmlLib.Core.Version;
 
 namespace OfflineMCv2
 {
     public class MainPageVM:ViewModel
     {
+        private string? _imageUrl;
+        private bool _showImage;
+        public bool ShowImage
+        {
+            get => _showImage;
+            set
+            {
+                _showImage = value;
+                OnPropertyChanged();
+            }
+        }
+        
+        public string? ImageUrl
+        {
+            get => _imageUrl;
+            set
+            {
+                _imageUrl = value;
+                OnPropertyChanged();
+            }
+        }
+        
         public MSession SelectedAccount => App.Launcher.SelectedAccount ?? new MSession()
         {
             Username = "No accounts",
@@ -42,10 +66,21 @@ namespace OfflineMCv2
                 }
             }
             
+            if (App.Launcher.SelectedAccount?.UserType == "Microsoft")
+            {
+                ShowImage = true;
+                ImageUrl = "https://mc-heads.net/avatar/577f19ffc321450fa8ec8e36dcb64448/32/nohelm.png";
+            }
+            else
+            {
+                ShowImage = true;
+                ImageUrl = "ms-appx:///OfflineMCv2/Assets/default.png";
+            }
             PlayCommand = new RelayCommand(_ =>
             {
                 App.Launcher.Launch();
             });
         }
+
     }
 }

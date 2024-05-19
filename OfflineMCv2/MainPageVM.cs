@@ -90,33 +90,34 @@ namespace OfflineMCv2
 
             PlayCommand = new RelayCommand(async _ =>
             {
-                HttpClient client = new HttpClient();
-                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", SelectedAccount.AccessToken);
-                var response = client.GetAsync("https://api.minecraftservices.com/minecraft/profile").Result;
-                var responseContent = response.Content.ReadAsStringAsync().Result;
-                
-                if (response.StatusCode == HttpStatusCode.Unauthorized)
+                if (SelectedAccount.UserType == "Microsoft")
                 {
-                    MessageDialog dialog = new MessageDialog("Please log again!", "Authentication Error");
-                    dialog.ShowAsync();
-                    var uuid = SelectedAccount.UUID;
-                    App.Launcher.SelectedAccount = null;
-                    OnPropertyChanged(nameof(SelectedAccount));
-                    Accounts.Clear();
-                    foreach (var item in JsonConvert.DeserializeObject<MSession[]>(File.ReadAllText("accounts.json")))
+                    HttpClient client = new HttpClient();
+                    client.DefaultRequestHeaders.Authorization =
+                        new AuthenticationHeaderValue("Bearer", SelectedAccount.AccessToken);
+                    var response = client.GetAsync("https://api.minecraftservices.com/minecraft/profile").Result;
+                    var responseContent = response.Content.ReadAsStringAsync().Result;
+                    
+                    if (response.StatusCode == HttpStatusCode.Unauthorized)
                     {
-                        Accounts.Add(item);
-                    }
-                    Accounts.Remove(Accounts.First(o=>o.UUID == uuid));
-                    File.WriteAllText("accounts.json", JsonConvert.SerializeObject(Accounts.ToArray()));
-                    App.Dispatcher.RunAsync(CoreDispatcherPriority.High, () => {
-                        App.Navigate(typeof(AccountsPage));
-                    });
-                }
-                else
-                {
-                    App.Launcher.Launch();
-                }
+                        MessageDialog dialog = new MessageDialog("Please log again!", "Authentication Error");
+                        dialog.ShowAsync();
+                        var uuid = SelectedAccount.UUID;
+                        App.Launcher.SelectedAccount = null;
+                        OnPropertyChanged(nameof(SelectedAccount));
+                        Accounts.Clear();
+                        foreach (var item in JsonConvert.DeserializeObject<MSession[]>(
+                                     File.ReadAllText("accounts.json")))
+                        {
+                            Accounts.Add(item);
+                        }
+                        
+                        Accounts.Remove(Accounts.First(o => o.UUID == uuid));
+                        File.WriteAllText("accounts.json", JsonConvert.SerializeObject(Accounts.ToArray()));
+                        App.Dispatcher.RunAsync(CoreDispatcherPriority.High,
+                            () => { App.Navigate(typeof(AccountsPage)); });
+                    } else App.Launcher.Launch();
+                } else App.Launcher.Launch();
             });
         }
 

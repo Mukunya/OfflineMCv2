@@ -16,4 +16,9 @@ public sealed partial class MainPage : Page
     {
         Frame.Navigate(typeof(SettingsPage));
     }
+    
+    private void Versions_OnClick(object sender, RoutedEventArgs e)
+    {
+        Frame.Navigate(typeof(VersionsPage));
+    }
 }

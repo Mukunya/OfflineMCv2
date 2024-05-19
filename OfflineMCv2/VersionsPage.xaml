@@ -11,14 +11,85 @@
 
   <Page.Resources>
     <local:BooleanToVisibilityConverter x:Key="btvc"></local:BooleanToVisibilityConverter>
+    <local:VisibleWhenZeroConverter x:Key="vwzc"></local:VisibleWhenZeroConverter>
+    <local:BooleanInvertConverter x:Key="invert"></local:BooleanInvertConverter>
+    <local:NullToVisibilityConverter x:Key="ntvc"></local:NullToVisibilityConverter>
   </Page.Resources>
   <Grid>
     <StackPanel ui:SafeArea.Insets="VisibleBounds"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
-                Spacing="4" CornerRadius="4"
+                Spacing="16" CornerRadius="4"
                 Padding="16"
                 Width="256">
+      <Grid  HorizontalAlignment="Stretch" VerticalAlignment="Center" ColumnSpacing="12">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="35" />
+          <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+        <Button Grid.Column="0" x:Name="Back" Click="Back_OnClick" Width="35">
+          <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" Glyph="&#xE76B;" />
+        </Button>
+        <TextBlock Grid.Column="1" FontSize="20" VerticalAlignment="Center">Installed versions</TextBlock>
+      </Grid>
+      <ListView ItemsSource="{Binding InstalledVersions}" SelectionMode="None" IsItemClickEnabled="True" ItemClickCommand="{Binding SelectVersion}">
+        <ListView.ItemTemplate>
+          <DataTemplate>
+            <ListViewItem>
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"></ColumnDefinition>
+                  <ColumnDefinition Width="Auto"></ColumnDefinition>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding}" VerticalAlignment="Center"></TextBlock>
+                <Button Grid.Column="1" VerticalAlignment="Center" Command="{Binding RelativeSource={RelativeSource TemplatedParent},Path=DataContext.DeleteVersion}" CommandParameter="{Binding}">
+                  <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" Glyph="&#xe74d;"/>
+                </Button>
+              </Grid>
+            </ListViewItem>
+          </DataTemplate>
+        </ListView.ItemTemplate>
+      </ListView>
+      <TextBlock HorizontalAlignment="Center" Visibility="{Binding Converter={StaticResource vwzc},Path=InstalledVersions.Count}">No versions installed</TextBlock>
+      <TextBlock FontSize="16" Margin="0 8 0 0">Install new version</TextBlock>
+      <Grid ColumnSpacing="4">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"></ColumnDefinition>
+          <ColumnDefinition Width="*"></ColumnDefinition>
+        </Grid.ColumnDefinitions>
+        <Button HorizontalAlignment="Stretch" Command="{Binding OpenVanillaVersionInstaller}">Vanilla</Button>
+        <Button Grid.Column="1" HorizontalAlignment="Stretch">Fabric</Button>
+      </Grid>
     </StackPanel>
+    <ContentDialog Visibility="{Binding Converter={StaticResource btvc}, Path=VanillaInstallerVisible}">
+      <StackPanel Spacing="4">
+        <TextBlock FontSize="20">Install vanilla version</TextBlock>
+        <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding AvailableVersions}" x:Name="vanillaPicker"></ComboBox>
+        <ProgressBar IsIndeterminate="True" Visibility="{Binding Converter={StaticResource btvc},Path=VersionLoaderWorking}"></ProgressBar>
+        <CheckBox IsChecked="{Binding SkipAssets, Mode=TwoWay}">Skip downloading optional assets</CheckBox>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"></ColumnDefinition>
+            <ColumnDefinition Width="*"></ColumnDefinition>
+          </Grid.ColumnDefinitions>
+          <CheckBox IsChecked="{Binding OldVisible, Mode=TwoWay}">Show old alpha/beta</CheckBox>
+          <CheckBox Grid.Column="1" IsChecked="{Binding SnapshotsVisible,Mode=TwoWay}">Show snapshots</CheckBox>
+        </Grid>
+        <Grid ColumnSpacing="4" Visibility="{Binding Converter={StaticResource btvc},ConverterParameter=Reverse, Path=VersionLoaderWorking}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"></ColumnDefinition>
+            <ColumnDefinition Width="*"></ColumnDefinition>
+            <ColumnDefinition Width="*"></ColumnDefinition>
+          </Grid.ColumnDefinitions>
+          <Button Grid.Column="1" HorizontalAlignment="Stretch" Command="{Binding CloseVersionInstaller}" IsEnabled="{Binding Converter={StaticResource invert}, Path=IsDownloading}">Cancel</Button>
+          <Button Grid.Column="2" HorizontalAlignment="Stretch" Command="{Binding InstallVanillaVersion}" CommandParameter="{Binding ElementName=vanillaPicker,Path=SelectedItem}" IsEnabled="{Binding Converter={StaticResource invert}, Path=IsDownloading}">Install</Button>
+        </Grid>
+        <StackPanel Visibility="{Binding Converter={StaticResource btvc}, Path=IsDownloading}">
+          <TextBlock FontSize="10" Opacity="0.8" Text="{Binding DownloadMessage}"></TextBlock>
+          <ProgressBar Minimum="0" Maximum="100" Value="{Binding DownloadProgress}"></ProgressBar>
+        </StackPanel>
+      </StackPanel>
+
+    </ContentDialog>
   </Grid>
 </Page>

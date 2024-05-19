@@ -29,7 +29,7 @@
         <ColumnDefinition />
       </Grid.ColumnDefinitions>
       <Button Grid.Column="0" Click="Accounts_OnClick" x:Name="Accounts">Accounts</Button>
-      <Button Grid.Column="1"  x:Name="Versions">Versions</Button>
+      <Button Grid.Column="1" Click="Versions_OnClick"  x:Name="Versions">Versions</Button>
       <Button Grid.Column="2" Click="Settings_OnClick" x:Name="Settings">
         <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" Glyph="&#xE712;"/>
       </Button>

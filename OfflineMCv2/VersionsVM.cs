@@ -70,39 +70,6 @@ public class VersionsVM : ViewModel
         }
     }
     
-    private int _DownloadProgress = 0;
-    public int DownloadProgress
-    {
-        get => _DownloadProgress;
-        set
-        {
-            _DownloadProgress = value;
-            OnPropertyChanged();
-        }
-    }
-    
-    private string _DownloadMessage = "";
-    public string DownloadMessage
-    {
-        get => _DownloadMessage;
-        set
-        {
-            _DownloadMessage = value;
-            OnPropertyChanged();
-        }
-    }
-    
-    private bool _IsDownloading = false;
-    
-    public bool IsDownloading
-    {
-        get => _IsDownloading;
-        set
-        {
-            _IsDownloading = value;
-            OnPropertyChanged();
-        }
-    }
     public ICommand OpenVanillaVersionInstaller { get; }
     public ICommand CloseVersionInstaller { get; }
     public ICommand InstallVanillaVersion { get; }
@@ -128,28 +95,11 @@ public class VersionsVM : ViewModel
             // ReSharper disable once RedundantJumpStatement
             // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
             if ((version as MVersionMetadata) == null) return;
-            App.Launcher.ProgressChanged += LauncherOnProgressChanged;
-            App.Launcher.FileChanged += LauncherOnFileChanged;
-            DownloadProgress = 0;
-            DownloadMessage = "Starting download";
-            IsDownloading = true;
+            VanillaInstallerVisible = false;
             await App.Launcher.InstallVanillaVersion((MVersionMetadata)version, SkipAssets);
             LoadLocalVersions();
-            App.Launcher.ProgressChanged -= LauncherOnProgressChanged;
-            App.Launcher.FileChanged -= LauncherOnFileChanged;
-            IsDownloading = false;
             VanillaInstallerVisible = false;
             AvailableVersions.Clear();
-
-            void LauncherOnFileChanged(object? sender, DownloadFileChangedEventArgs e)
-            {
-                DownloadMessage = $"[{e.FileKind}] ({e.ProgressedFileCount}/{e.TotalFileCount}) {e.FileName}";
-            }
-
-            void LauncherOnProgressChanged(object? sender, ProgressChangedEventArgs e)
-            {
-                DownloadProgress = e.ProgressPercentage;
-            }
         });
         DeleteVersion = new RelayCommand( version =>
         {

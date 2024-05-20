@@ -49,6 +49,7 @@
     <None Remove="Assets\Icons\microsoft.jpg" />
     <None Remove="Assets\Icons\microsoft.png" />
     <None Remove="ConsolePage.xaml" />
+    <None Remove="DownloadDialog.xaml" />
     <None Remove="SettingsPage.xaml" />
     <None Remove="StringToVisibilityConverter.xaml" />
     <None Remove="VersionsPage.xaml" />
@@ -230,6 +231,18 @@
 
   <ItemGroup>
     <Page Update="ConsolePage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <UpToDateCheckInput Remove="DownloadDialog.xaml" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Page Update="DownloadDialog.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
   </ItemGroup>

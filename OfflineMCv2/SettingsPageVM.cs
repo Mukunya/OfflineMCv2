@@ -54,17 +54,28 @@ public class SettingsPageVM:ViewModel
             OnPropertyChanged();
         }
     }
-    public bool Java
+    public bool IncludedJava
     {
-        get;
-        set;
-        //Snacks for Mukunya
+        get => JavaPath == "included";
+        set
+        {
+            JavaPath = value ? "included" : "java";
+        }
     }
     
+    public string JavaPath
+    {
+        get => App.Launcher.LaunchOption.JavaPath!;
+        set
+        {
+            App.Launcher.LaunchOption.JavaPath = value;
+            OnPropertyChanged(nameof(IncludedJava));
+            OnPropertyChanged();
+        }
+    }
     public void Save()
     {
         LaunchOptions = JObject.FromObject(App.Launcher.LaunchOption); 
-        LaunchOptions.Add("SystemJava",Java);
         File.WriteAllText(SettingsFile,LaunchOptions.ToString());
     }
     public SettingsPageVM()

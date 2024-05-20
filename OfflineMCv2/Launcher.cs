@@ -17,7 +17,10 @@ using Newtonsoft.Json;
 using Uno;
 using Windows.System;
 using Windows.UI.Core;
+using Windows.UI.Popups;
+using CmlLib.Core.Installer;
 using CmlLib.Utils;
+using Windows.Foundation;
 
 namespace OfflineMCv2
 {
@@ -81,10 +84,6 @@ namespace OfflineMCv2
             CMLauncher.FileDownloader = null;
             CMLauncher.FileChanged += Downloader_ChangeFile;
             CMLauncher.ProgressChanged += Downloader_ChangeProgress;
-            if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-            {
-                CMLauncher.GameFileCheckers.JavaFileChecker = null;
-            }
             if (File.Exists("version.txt"))
             {
                 string v = File.ReadAllText("version.txt");
@@ -108,7 +107,7 @@ namespace OfflineMCv2
             else
             {
                 LaunchOption = new MLaunchOption();
-                LaunchOption.JavaPath = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "included" : "java";
+                LaunchOption.JavaPath = "included";
             }
         }
         void Downloader_ChangeProgress(object? _, ProgressChangedEventArgs e) => ProgressChanged?.Invoke(this, e);
@@ -116,27 +115,76 @@ namespace OfflineMCv2
 
         public event EventHandler<ProgressChangedEventArgs> ProgressChanged;
         public event EventHandler<DownloadFileChangedEventArgs> FileChanged;
+        //public event EventHandler DownloadCompleted;
         public async Task InstallVanillaVersion(MVersionMetadata metadata, bool skipAssets = false)
         {
             var assetChecker = CMLauncher.GameFileCheckers.AssetFileChecker;
+            var javaChecker = CMLauncher.GameFileCheckers.JavaFileChecker;
             CMLauncher.FileDownloader = new AsyncParallelDownloader();
             if (skipAssets)
             {
                 CMLauncher.GameFileCheckers.AssetFileChecker = null;
             }
+            if (LaunchOption.JavaPath != "included")
+            {
+                CMLauncher.GameFileCheckers.JavaFileChecker = null;
+            }
+            IAsyncOperation<ContentDialogResult> operation = new DownloadDialog().ShowAsync();
             await CMLauncher.CheckAndDownloadAsync(await metadata.GetVersionAsync(Path));
+            try
+            {
+                operation.Cancel();
+            }
+            catch { }
             CMLauncher.GameFileCheckers.AssetFileChecker = assetChecker;
+            CMLauncher.GameFileCheckers.JavaFileChecker = javaChecker;
         }
         
         public event EventHandler<string> OutputReceived;
         public event EventHandler Exited;
         public async Task Launch()
         {
-            App.Navigate(typeof(ConsolePage));
+            bool includedjre = false;
             if (LaunchOption.JavaPath == "included")
             {
+                includedjre = true;
                 LaunchOption.JavaPath = SelectedVersion.JavaBinaryPath;
+                if (!File.Exists(SelectedVersion.JavaBinaryPath))
+                {
+                    MessageDialog dialog = new MessageDialog("Set included JRE to false in settings, or download the JRE automatically.", "No JRE was installed for this version");
+                    dialog.Commands.Add(new UICommand("Close",null,false));
+                    dialog.Commands.Add(new UICommand("Download",null,true));
+                    dialog.DefaultCommandIndex = 1;
+                    dialog.CancelCommandIndex = 0;
+                    var result = await dialog.ShowAsync();
+                    if ((bool)result.Id)
+                    {
+                        var assetChecker = CMLauncher.GameFileCheckers.AssetFileChecker;
+                        var clientChecker = CMLauncher.GameFileCheckers.ClientFileChecker;
+                        var libraryChecker = CMLauncher.GameFileCheckers.LibraryFileChecker;
+                        CMLauncher.GameFileCheckers.AssetFileChecker = null;
+                        CMLauncher.GameFileCheckers.ClientFileChecker = null;
+                        CMLauncher.GameFileCheckers.LibraryFileChecker = null;
+                        CMLauncher.FileDownloader = new AsyncParallelDownloader();
+                        IAsyncOperation<ContentDialogResult> operation = new DownloadDialog().ShowAsync();
+                        await CMLauncher.CheckAndDownloadAsync(SelectedVersion);
+                        try
+                        {
+                            operation.Cancel();
+                        }
+                        catch{}
+                        CMLauncher.GameFileCheckers.AssetFileChecker = assetChecker;
+                        CMLauncher.GameFileCheckers.ClientFileChecker = clientChecker;
+                        CMLauncher.GameFileCheckers.LibraryFileChecker = libraryChecker;
+                    }
+                    else
+                    {
+                        LaunchOption.JavaPath = "included";
+                        return;
+                    }
+                }
             }
+            App.Navigate(typeof(ConsolePage));
             LaunchOption.Session = SelectedAccount;
             Process p = await CMLauncher.CreateProcessAsync(SelectedVersion, LaunchOption, false);
             ProcessUtil util = new ProcessUtil(p);
@@ -153,6 +201,10 @@ namespace OfflineMCv2
                 });
             };
             util.StartWithEvents();
+            if (includedjre)
+            {
+                LaunchOption.JavaPath = "included";
+            }
         }
     }
 }

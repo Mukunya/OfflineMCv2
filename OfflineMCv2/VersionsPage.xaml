@@ -51,7 +51,7 @@
         </ListView.ItemTemplate>
       </ListView>
       <TextBlock HorizontalAlignment="Center" Visibility="{Binding Converter={StaticResource vwzc},Path=InstalledVersions.Count}">No versions installed</TextBlock>
-      <TextBlock FontSize="16" Margin="0 8 0 0">Install new version</TextBlock>
+      <TextBlock FontSize="16" Margin="0 8 0 0" >Install new version</TextBlock>
       <Grid ColumnSpacing="4">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*"></ColumnDefinition>

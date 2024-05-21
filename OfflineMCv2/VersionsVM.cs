@@ -164,6 +164,7 @@ public class VersionsVM : ViewModel
             if (SelectedFabricVersion == null || SelectedGameVersion == null)
                 return;
             FabricInstallerVisible = false;
+            await App.Launcher.InstallVersion(mojangVersions.First(o => o.Name == SelectedGameVersion), SkipAssets);
             await App.Launcher.InstallVersion(fabricVersions.First(o=>o.Name == "fabric-loader-"+SelectedFabricVersion+"-"+SelectedGameVersion), SkipAssets);
             LoadLocalVersions();
             SelectedFabricVersion = null;
@@ -245,15 +246,15 @@ public class VersionsVM : ViewModel
     {
         VersionLoaderWorking = true;
         AvailableVersions.Clear();
+        if (mojangVersions.Count == 0)
+        {
+            foreach (var version in await App.Launcher.MojangVersionLoader.GetVersionMetadatasAsync())
+            {
+                mojangVersions.Add(version);
+            }
+        }
         if (VanillaInstallerVisible)
         {
-            if (mojangVersions.Count == 0)
-            {
-                foreach (var version in await App.Launcher.MojangVersionLoader.GetVersionMetadatasAsync())
-                {
-                    mojangVersions.Add(version);
-                }
-            }
             foreach (var version in mojangVersions)
             {
                 switch (version.MType)

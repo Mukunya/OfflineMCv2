@@ -58,7 +58,13 @@ namespace OfflineMCv2
             {
                 App.Launcher.SelectedVersion = value;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(LaunchingEnabled));
             }
+        }
+        
+        public bool LaunchingEnabled
+        {
+            get => App.Launcher.SelectedAccount != null && SelectedVersion != null;
         }
         public ObservableCollection<MVersion> Versions { get; set; } = [];
 

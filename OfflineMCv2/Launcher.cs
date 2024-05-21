@@ -136,12 +136,9 @@ namespace OfflineMCv2
                 CMLauncher.GameFileCheckers.JavaFileChecker = null;
             }
             IAsyncOperation<ContentDialogResult> operation = new DownloadDialog().ShowAsync();
-            //if you run this once, sometimes it does not happen.
             await metadata.SaveAsync(Path);
-            await metadata.SaveAsync(Path);
-            await metadata.SaveAsync(Path);
-            await metadata.SaveAsync(Path);
-            await metadata.SaveAsync(Path);
+            CMLauncher.VersionLoader = new DefaultVersionLoader(Path);
+            _ = await CMLauncher.GetAllVersionsAsync();
             await Launch(true, metadata.GetVersion());
             try
             {

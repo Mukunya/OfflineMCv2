@@ -133,7 +133,7 @@ namespace OfflineMCv2
             {
                 CMLauncher.GameFileCheckers.JavaFileChecker = null;
             }
-            IAsyncOperation<ContentDialogResult> operation = new DownloadDialog().ShowAsync();s
+            IAsyncOperation<ContentDialogResult> operation = new DownloadDialog().ShowAsync();
             //if you run this once, sometimes it does not happen.
             await metadata.SaveAsync(Path);
             await metadata.SaveAsync(Path);

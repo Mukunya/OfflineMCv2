@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PublishTrimmed>True</PublishTrimmed>
+    <Configurations>Debug;Release;Windows;Linux</Configurations>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+    <DebugType>portable</DebugType>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
+    <DebugType>portable</DebugType>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Linux|AnyCPU'">
+    <DebugType>portable</DebugType>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Windows|AnyCPU'">
+    <DebugType>portable</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="windows.zip"/>
+    <None Remove="linux.zip"/>
+  </ItemGroup>
+  <ItemGroup  Condition="$(Configuration)=='Windows'" >
+    <EmbeddedResource Include="windows.zip" LogicalName="windows" />
+  </ItemGroup>
+  <ItemGroup Condition="$(Configuration)=='Linux'" >
+    <EmbeddedResource Include="linux.zip" LogicalName="linux" />
+  </ItemGroup>
+
+</Project>

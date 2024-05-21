@@ -401,3 +401,5 @@ FodyWeavers.xsd
 solution-config.props
 # Windows Publish Profiles
 !**/*.Windows/Properties/PublishProfiles/*.pubxml
+/OfflineMCLauncher/linux.zip
+/OfflineMCLauncher/windows.zip

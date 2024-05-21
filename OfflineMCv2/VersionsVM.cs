@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO.Compression;
+using System.Net;
 using Windows.Storage.Pickers;
 using Windows.System;
 using Windows.UI.Core;
@@ -12,6 +13,10 @@ using CmlLib.Core.VersionMetadata;
 using Microsoft.UI.Input;
 using Windows.Storage.Pickers.Provider;
 using Windows.Storage.Streams;
+using Newtonsoft.Json.Linq;
+using Windows.Media.Protection.PlayReady;
+using Windows.Foundation;
+
 
 // ReSharper disable InconsistentNaming
 
@@ -123,7 +128,7 @@ public class VersionsVM : ViewModel
     public ICommand InstallFabricVersion { get; }
     public ICommand DeleteVersion { get; }
     public ICommand SelectVersion { get; }
-    public ICommand FabricInstall { get; }
+    public ICommand ModpackInstall { get; }
     public VersionsVM()
     {
         LoadLocalVersions();
@@ -180,20 +185,102 @@ public class VersionsVM : ViewModel
                 App.Navigate(typeof(MainPage));
             });
         });
-        FabricInstall = new RelayCommand(async _ =>
+        ModpackInstall = new RelayCommand(async _ =>
         {
-            FileOpenPicker picker = new FileOpenPicker();
-            picker.SuggestedStartLocation = PickerLocationId.Downloads;
-            picker.FileTypeFilter.Add(".zip");
-            StorageFile pickedFile = await picker.PickSingleFileAsync();
-            if (pickedFile != null)
+            if (InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Shift).HasFlag(CoreVirtualKeyStates.Down))
             {
-                var path = pickedFile.Path;
-                if (Directory.Exists(Path.Combine(App.Launcher.Path.BasePath, "mods")))
+                FileOpenPicker picker = new FileOpenPicker();
+                picker.SuggestedStartLocation = PickerLocationId.Downloads;
+                picker.FileTypeFilter.Add(".zip");
+                StorageFile pickedFile = await picker.PickSingleFileAsync();
+                if (pickedFile != null)
                 {
-                    RecursiveDelete(new DirectoryInfo(Path.Combine(App.Launcher.Path.BasePath, "mods")));
+                    var path = pickedFile.Path;
+                    if (Directory.Exists(Path.Combine(App.Launcher.Path.BasePath, "mods")))
+                    {
+                        RecursiveDelete(new DirectoryInfo(Path.Combine(App.Launcher.Path.BasePath, "mods")));
+                    }
+                    
+                    ZipFile.ExtractToDirectory(path, ".minecraft");
                 }
-                ZipFile.ExtractToDirectory(path, ".minecraft");
+                else
+                {
+                    MessageDialog m = new MessageDialog("Please select a file", "Error");
+                    m.ShowAsync();
+                }
+            }
+            else
+            {
+                try
+                {
+                    FileOpenPicker picker = new FileOpenPicker();
+                    picker.SuggestedStartLocation = PickerLocationId.Downloads;
+                    picker.FileTypeFilter.Add(".mrpack");
+                    StorageFile pickedFile = await picker.PickSingleFileAsync();
+                    if (pickedFile != null)
+                    {
+                        var path = pickedFile.Path;
+                        var cd = Directory.GetCurrentDirectory();
+                        Directory.CreateDirectory("tmp");
+                        var temp = cd + "/tmp";
+                        var overrides = temp + "/overrides";
+                        ZipFile.ExtractToDirectory(path, temp);
+                        JObject json = JObject.Parse(File.ReadAllText(temp + "/modrinth.index.json"));
+                        IAsyncOperation<ContentDialogResult> operation = new DownloadDialog().ShowAsync();
+                        int i = 0;
+                        using (WebClient client = new WebClient())
+                        {
+                            client.DownloadProgressChanged += (sender, args) =>
+                                App.Launcher.Downloader_ChangeProgress(null, args);
+                            ;
+                            foreach (JObject item in json["files"])
+                            {
+                                App.Launcher.Downloader_ChangeFile(new DownloadFileChangedEventArgs(MFile.Resource, null,
+                                    item["path"].ToString(), json["files"].Count(), i));
+                                Directory.CreateDirectory(
+                                    new FileInfo(Path.Combine(cd, ".minecraft", item["path"].ToString())).Directory
+                                        .FullName);
+                                await client.DownloadFileTaskAsync(new Uri(item["downloads"][0].ToString()),
+                                    Path.Combine(cd, ".minecraft", item["path"].ToString()));
+                                i++;
+                            }
+                        }
+                        
+                        try
+                        {
+                            operation.Cancel();
+                        }
+                        catch
+                        {
+                        }
+                        
+                        var fv = (await App.Launcher.FabricVersionLoader.GetVersionMetadatasAsync()).First(o =>
+                            o.Name.Split("-")[3] == json["dependencies"]["minecraft"].ToString());
+                        await App.Launcher.InstallVersion(fv, false);
+                        if (Directory.Exists(overrides))
+                        {
+                            foreach (DirectoryInfo item in new DirectoryInfo(overrides).EnumerateDirectories())
+                            {
+                                var dest = cd + "/.minecraft/" + item.Name;
+                                if (Directory.Exists(dest))
+                                {
+                                    RecursiveDelete(new DirectoryInfo(dest));
+                                }
+                                
+                                DirectoryCopy(overrides + "/" + item.Name, dest, true);
+                            }
+                        }
+                        
+                    }
+                    else
+                    {
+                        MessageDialog m = new MessageDialog("Please select a file", "Error");
+                        m.ShowAsync();
+                    }
+                } catch (Exception ex) {
+                    MessageDialog m = new MessageDialog(ex.ToString(), "Something happened");
+                    m.ShowAsync();
+                }
             }
         });
     }
@@ -226,6 +313,44 @@ public class VersionsVM : ViewModel
         catch (Exception ex)
         {
             Console.WriteLine(ex+"fallosz");
+        }
+    }
+    private static void DirectoryCopy(string sourceDirName, string destDirName,
+        bool copySubDirs)
+    {
+        // Get the subdirectories for the specified directory.
+        DirectoryInfo dir = new DirectoryInfo(sourceDirName);
+        
+        if (!dir.Exists)
+        {
+            throw new DirectoryNotFoundException(
+                "Source directory does not exist or could not be found: "
+                + sourceDirName);
+        }
+        
+        DirectoryInfo[] dirs = dir.GetDirectories();
+        // If the destination directory doesn't exist, create it.
+        if (!Directory.Exists(destDirName))
+        {
+            Directory.CreateDirectory(destDirName);
+        }
+        
+        // Get the files in the directory and copy them to the new location.
+        FileInfo[] files = dir.GetFiles();
+        foreach (FileInfo file in files)
+        {
+            string temppath = Path.Combine(destDirName, file.Name);
+            file.CopyTo(temppath, false);
+        }
+        
+        // If copying subdirectories, copy them and their contents to new location.
+        if (copySubDirs)
+        {
+            foreach (DirectoryInfo subdir in dirs)
+            {
+                string temppath = Path.Combine(destDirName, subdir.Name);
+                DirectoryCopy(subdir.FullName, temppath, copySubDirs);
+            }
         }
     }
     private List<MVersionMetadata> mojangVersions = [];

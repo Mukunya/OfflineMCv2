@@ -181,22 +181,18 @@ public class VersionsVM : ViewModel
         });
         FabricInstall = new RelayCommand(async _ =>
         {
-            if (InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Shift).HasFlag(CoreVirtualKeyStates.Down))
+            FileOpenPicker picker = new FileOpenPicker();
+            picker.SuggestedStartLocation = PickerLocationId.Downloads;
+            picker.FileTypeFilter.Add(".zip");
+            StorageFile pickedFile = await picker.PickSingleFileAsync();
+            if (pickedFile != null)
             {
-                FileOpenPicker picker = new FileOpenPicker();
-                picker.SuggestedStartLocation = PickerLocationId.Downloads;
-                picker.FileTypeFilter.Add(".zip");
-                StorageFile pickedFile = await picker.PickSingleFileAsync();
-                if (pickedFile != null)
+                var path = pickedFile.Path;
+                if (Directory.Exists(Path.Combine(App.Launcher.Path.BasePath, "mods")))
                 {
-                    var path = pickedFile.Path;
-                    ZipFile.ExtractToDirectory(path, ".minecraft");
+                    RecursiveDelete(new DirectoryInfo(Path.Combine(App.Launcher.Path.BasePath, "mods")));
                 }
-                else
-                {
-                    MessageDialog dialog = new MessageDialog("No file selected!", "Error");
-                    dialog.ShowAsync();
-                }
+                ZipFile.ExtractToDirectory(path, ".minecraft");
             }
         });
     }
@@ -209,28 +205,28 @@ public class VersionsVM : ViewModel
             App.Launcher.SelectedVersion = null;
         }
         RecursiveDelete(new FileInfo(localVersion).Directory);
-        void RecursiveDelete(DirectoryInfo baseDir)
-        {
-            if (!baseDir.Exists)
-                return;
-            
-            foreach (var dir in baseDir.EnumerateDirectories())
-            {
-                RecursiveDelete(dir);
-            }
-            
-            try
-            {
-                baseDir.Delete(true);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex+"fallosz");
-            }
-        }
+        
         LoadLocalVersions();
     }
-
+    void RecursiveDelete(DirectoryInfo baseDir)
+    {
+        if (!baseDir.Exists)
+            return;
+        
+        foreach (var dir in baseDir.EnumerateDirectories())
+        {
+            RecursiveDelete(dir);
+        }
+        
+        try
+        {
+            baseDir.Delete(true);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex+"fallosz");
+        }
+    }
     private List<MVersionMetadata> mojangVersions = [];
     private List<MVersionMetadata> fabricVersions = [];
     private void LoadLocalVersions()

@@ -112,6 +112,8 @@ namespace OfflineMCv2
             {
                 LaunchOption = new MLaunchOption();
                 LaunchOption.JavaPath = "included";
+                LaunchOption.VersionType = "OfflineMC";
+                LaunchOption.GameLauncherName = "OfflineMC";
             }
         }
         void Downloader_ChangeProgress(object? _, ProgressChangedEventArgs e) => ProgressChanged?.Invoke(this, e);

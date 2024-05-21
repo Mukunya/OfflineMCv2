@@ -116,8 +116,8 @@ namespace OfflineMCv2
                 LaunchOption.GameLauncherName = "OfflineMC";
             }
         }
-        void Downloader_ChangeProgress(object? _, ProgressChangedEventArgs e) => ProgressChanged?.Invoke(this, e);
-        void Downloader_ChangeFile(DownloadFileChangedEventArgs e) => FileChanged?.Invoke(this, e);
+        public void Downloader_ChangeProgress(object? _, ProgressChangedEventArgs e) => ProgressChanged?.Invoke(this, e);
+        public void Downloader_ChangeFile(DownloadFileChangedEventArgs e) => FileChanged?.Invoke(this, e);
 
         public event EventHandler<ProgressChangedEventArgs> ProgressChanged;
         public event EventHandler<DownloadFileChangedEventArgs> FileChanged;

@@ -27,7 +27,9 @@ public sealed partial class DownloadDialog : ContentDialog
 
     private void Launcher_ProgressChanged(object? sender, System.ComponentModel.ProgressChangedEventArgs e)
     {
-        Progress.Value = e.ProgressPercentage;
+        App.Dispatcher.RunAsync(CoreDispatcherPriority.High, () =>
+            Progress.Value = e.ProgressPercentage
+            );
     }
 
     private void Launcher_FileChanged(object? sender, CmlLib.Core.Downloader.DownloadFileChangedEventArgs e)

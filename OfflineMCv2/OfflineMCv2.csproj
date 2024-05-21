@@ -12,6 +12,7 @@
   <ItemGroup>
     <PackageReference Include="CmlLib.Core" />
     <PackageReference Include="CmlLib.Core.Auth.Microsoft.Uno" />
+    <PackageReference Include="GdkSharp" />
     <PackageReference Include="Microsoft.Identity.Client" />
     <PackageReference Include="Newtonsoft.Json" />
     <PackageReference Include="Uno.WinUI" />

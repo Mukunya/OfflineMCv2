@@ -10,6 +10,7 @@
     <PackageVersion Include="CmlLib.Core.Auth.Microsoft" Version="3.0.2" />
     <PackageVersion Include="CmlLib.Core.Auth.Microsoft.Uno" Version="1.0.0" />
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.2.2" />
+    <PackageVersion Include="GdkSharp" Version="3.24.24.38" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Console" Version="8.0.0" />
     <PackageVersion Include="Microsoft.Identity.Client" Version="4.61.0" />
     <PackageVersion Include="Newtonsoft.Json" Version="13.0.3" />

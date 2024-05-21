@@ -1,10 +1,18 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.IO.Compression;
+using Windows.Storage.Pickers;
+using Windows.System;
 using Windows.UI.Core;
+using Windows.UI.Popups;
 using CmlLib.Core.Downloader;
 using CmlLib.Core.Version;
 using CmlLib.Core.VersionMetadata;
+using Microsoft.UI.Input;
+using Windows.Storage.Pickers.Provider;
+using Windows.Storage.Streams;
+
 // ReSharper disable InconsistentNaming
 
 namespace OfflineMCv2;
@@ -75,6 +83,7 @@ public class VersionsVM : ViewModel
     public ICommand InstallVanillaVersion { get; }
     public ICommand DeleteVersion { get; }
     public ICommand SelectVersion { get; }
+    public ICommand FabricInstall { get; }
     public VersionsVM()
     {
         LoadLocalVersions();
@@ -137,6 +146,26 @@ public class VersionsVM : ViewModel
             App.Dispatcher.RunAsync(CoreDispatcherPriority.High, () => {
                 App.Navigate(typeof(MainPage));
             });
+        });
+        FabricInstall = new RelayCommand(async _ =>
+        {
+            if (InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Shift).HasFlag(CoreVirtualKeyStates.Down))
+            {
+                FileOpenPicker picker = new FileOpenPicker();
+                picker.SuggestedStartLocation = PickerLocationId.Downloads;
+                picker.FileTypeFilter.Add(".zip");
+                StorageFile pickedFile = await picker.PickSingleFileAsync();
+                if (pickedFile != null)
+                {
+                    var path = pickedFile.Path;
+                    ZipFile.ExtractToDirectory(path, ".minecraft");
+                }
+                else
+                {
+                    MessageDialog dialog = new MessageDialog("No file selected!", "Error");
+                    dialog.ShowAsync();
+                }
+            }
         });
     }
 

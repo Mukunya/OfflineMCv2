@@ -13,6 +13,7 @@
     <PackageReference Include="CmlLib.Core" />
     <PackageReference Include="CmlLib.Core.Auth.Microsoft.Uno" />
     <PackageReference Include="Microsoft.Identity.Client" />
+    <PackageReference Include="Newtonsoft.Json" />
     <PackageReference Include="Uno.WinUI" />
     <PackageReference Include="Uno.WinUI.Lottie" />
     <PackageReference Include="Uno.WinUI.DevServer" Condition="'$(Configuration)'=='Debug'" />

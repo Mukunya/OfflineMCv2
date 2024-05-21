@@ -21,6 +21,8 @@ using Windows.UI.Popups;
 using CmlLib.Core.Installer;
 using CmlLib.Utils;
 using Windows.Foundation;
+using Windows.UI.Notifications;
+using CmlLib.Core.Installer.FabricMC;
 
 namespace OfflineMCv2
 {
@@ -57,6 +59,7 @@ namespace OfflineMCv2
         public CMLauncher CMLauncher;
         public LocalVersionLoader LocalVersionLoader;
         public MojangVersionLoader MojangVersionLoader;
+        public FabricVersionLoader FabricVersionLoader;
         public Launcher()
         {
             if (File.Exists("account.json"))
@@ -80,6 +83,7 @@ namespace OfflineMCv2
             CMLauncher = new CMLauncher(Path);
             LocalVersionLoader = new LocalVersionLoader(Path);
             MojangVersionLoader = new MojangVersionLoader();
+            FabricVersionLoader = new FabricVersionLoader();
             CMLauncher.VersionLoader = LocalVersionLoader;
             CMLauncher.FileDownloader = null;
             CMLauncher.FileChanged += Downloader_ChangeFile;
@@ -115,12 +119,12 @@ namespace OfflineMCv2
 
         public event EventHandler<ProgressChangedEventArgs> ProgressChanged;
         public event EventHandler<DownloadFileChangedEventArgs> FileChanged;
-        //public event EventHandler DownloadCompleted;
-        public async Task InstallVanillaVersion(MVersionMetadata metadata, bool skipAssets = false)
+        public async Task InstallVersion(MVersionMetadata metadata, bool skipAssets = false)
         {
             var assetChecker = CMLauncher.GameFileCheckers.AssetFileChecker;
             var javaChecker = CMLauncher.GameFileCheckers.JavaFileChecker;
             CMLauncher.FileDownloader = new AsyncParallelDownloader();
+            CMLauncher.VersionLoader = new DefaultVersionLoader(Path);
             if (skipAssets)
             {
                 CMLauncher.GameFileCheckers.AssetFileChecker = null;
@@ -129,8 +133,14 @@ namespace OfflineMCv2
             {
                 CMLauncher.GameFileCheckers.JavaFileChecker = null;
             }
-            IAsyncOperation<ContentDialogResult> operation = new DownloadDialog().ShowAsync();
-            await CMLauncher.CheckAndDownloadAsync(await metadata.GetVersionAsync(Path));
+            IAsyncOperation<ContentDialogResult> operation = new DownloadDialog().ShowAsync();s
+            //if you run this once, sometimes it does not happen.
+            await metadata.SaveAsync(Path);
+            await metadata.SaveAsync(Path);
+            await metadata.SaveAsync(Path);
+            await metadata.SaveAsync(Path);
+            await metadata.SaveAsync(Path);
+            await Launch(true, metadata.GetVersion());
             try
             {
                 operation.Cancel();
@@ -138,18 +148,23 @@ namespace OfflineMCv2
             catch { }
             CMLauncher.GameFileCheckers.AssetFileChecker = assetChecker;
             CMLauncher.GameFileCheckers.JavaFileChecker = javaChecker;
+            CMLauncher.VersionLoader = LocalVersionLoader;
         }
-        
+
         public event EventHandler<string> OutputReceived;
         public event EventHandler Exited;
-        public async Task Launch()
+        public async Task Launch(bool downloadonly = false, MVersion? SelectedVersion = null)
         {
+            if (SelectedVersion == null)
+            {
+                SelectedVersion = this.SelectedVersion;
+            }
             bool includedjre = false;
-            if (LaunchOption.JavaPath == "included")
+            if ((!downloadonly) && LaunchOption.JavaPath == "included")
             {
                 includedjre = true;
                 LaunchOption.JavaPath = SelectedVersion.JavaBinaryPath;
-                if (!File.Exists(SelectedVersion.JavaBinaryPath))
+                if (SelectedVersion.JavaBinaryPath != null && !File.Exists(SelectedVersion.JavaBinaryPath))
                 {
                     MessageDialog dialog = new MessageDialog("Set included JRE to false in settings, or download the JRE automatically.", "No JRE was installed for this version");
                     dialog.Commands.Add(new UICommand("Close",null,false));
@@ -184,23 +199,27 @@ namespace OfflineMCv2
                     }
                 }
             }
-            App.Navigate(typeof(ConsolePage));
+            
             LaunchOption.Session = SelectedAccount;
-            Process p = await CMLauncher.CreateProcessAsync(SelectedVersion, LaunchOption, false);
-            ProcessUtil util = new ProcessUtil(p);
-            util.OutputReceived += (s, e) =>
+            Process p = await CMLauncher.CreateProcessAsync(CMLauncher.GetVersion(SelectedVersion.Id), LaunchOption, downloadonly);
+            if (!downloadonly)
             {
-                OutputReceived?.Invoke(this,e);
-            };
-            util.Exited += (s, e) =>
-            {
-                Exited?.Invoke(this,e);
-                App.Dispatcher.RunAsync(CoreDispatcherPriority.High, () =>
+                App.Navigate(typeof(ConsolePage));
+                ProcessUtil util = new ProcessUtil(p);
+                util.OutputReceived += (s, e) =>
                 {
-                    App.Navigate(typeof(MainPage));
-                });
-            };
-            util.StartWithEvents();
+                    OutputReceived?.Invoke(this, e);
+                };
+                util.Exited += (s, e) =>
+                {
+                    Exited?.Invoke(this, e);
+                    App.Dispatcher.RunAsync(CoreDispatcherPriority.High, () =>
+                    {
+                        App.Navigate(typeof(MainPage));
+                    });
+                };
+                util.StartWithEvents();
+            }
             if (includedjre)
             {
                 LaunchOption.JavaPath = "included";

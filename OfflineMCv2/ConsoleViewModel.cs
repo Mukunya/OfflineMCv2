@@ -57,7 +57,11 @@ public class ConsoleViewModel:ViewModel
     private void Launcher_Exited(object? sender, EventArgs e)
     {
         running = false;
-        Messages.Clear();
+        try
+        {
+            Messages.Clear();
+        } catch{}
+        
     }
 
     private string lastmessage = "";

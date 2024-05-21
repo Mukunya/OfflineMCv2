@@ -58,7 +58,7 @@
           <ColumnDefinition Width="*"></ColumnDefinition>
         </Grid.ColumnDefinitions>
         <Button HorizontalAlignment="Stretch" Command="{Binding OpenVanillaVersionInstaller}">Vanilla</Button>
-        <Button Grid.Column="1" HorizontalAlignment="Stretch">Fabric</Button>
+        <Button Grid.Column="1" HorizontalAlignment="Stretch" Command="{Binding OpenFabricVersionInstaller}">Fabric</Button>
       </Grid>
     </StackPanel>
     <ContentDialog Visibility="{Binding Converter={StaticResource btvc}, Path=VanillaInstallerVisible}">
@@ -85,7 +85,28 @@
           <Button Grid.Column="2" HorizontalAlignment="Stretch" Command="{Binding InstallVanillaVersion}" CommandParameter="{Binding ElementName=vanillaPicker,Path=SelectedItem}">Install</Button>
         </Grid>
       </StackPanel>
-
+    </ContentDialog>
+    <ContentDialog Visibility="{Binding Converter={StaticResource btvc}, Path=FabricInstallerVisible}">
+      <StackPanel Spacing="4">
+        <TextBlock FontSize="20">Install fabric</TextBlock>
+        <StackPanel  Visibility="{Binding Converter={StaticResource btvc},ConverterParameter=Reverse,Path=VersionLoaderWorking}" Spacing="4">
+          <TextBlock>Game version</TextBlock>
+          <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding FabricInstallerGameVersions}" SelectedItem="{Binding SelectedGameVersion,Mode=TwoWay}"></ComboBox>
+          <TextBlock>Fabric version</TextBlock>
+          <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding FabricInstallerFabricVersions}" SelectedItem="{Binding SelectedFabricVersion,Mode=TwoWay}"></ComboBox>
+        </StackPanel>
+        <ProgressBar IsIndeterminate="True" Visibility="{Binding Converter={StaticResource btvc},Path=VersionLoaderWorking}"></ProgressBar>
+        <CheckBox IsChecked="{Binding SkipAssets, Mode=TwoWay}">Skip downloading optional assets</CheckBox>
+        <Grid ColumnSpacing="4" Visibility="{Binding Converter={StaticResource btvc},ConverterParameter=Reverse, Path=VersionLoaderWorking}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"></ColumnDefinition>
+            <ColumnDefinition Width="*"></ColumnDefinition>
+            <ColumnDefinition Width="*"></ColumnDefinition>
+          </Grid.ColumnDefinitions>
+          <Button Grid.Column="1" HorizontalAlignment="Stretch" Command="{Binding CloseVersionInstaller}">Cancel</Button>
+          <Button Grid.Column="2" HorizontalAlignment="Stretch" Command="{Binding InstallFabricVersion}">Install</Button>
+        </Grid>
+      </StackPanel>
     </ContentDialog>
   </Grid>
 </Page>

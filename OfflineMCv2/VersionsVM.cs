@@ -12,6 +12,44 @@ public class VersionsVM : ViewModel
 {
     public ObservableCollection<MVersionMetadata> InstalledVersions { get; set; } = [];
     
+    private bool _FabricInstallerVisible = false;
+    
+    public bool FabricInstallerVisible
+    {
+        get => _FabricInstallerVisible;
+        set
+        {
+            _FabricInstallerVisible = value;
+            OnPropertyChanged();
+        }
+    }
+    
+    public ObservableCollection<string> FabricInstallerGameVersions { get; set; } = [];
+    public ObservableCollection<string> FabricInstallerFabricVersions { get; set; } = [];
+    private string? _SelectedGameVersion;
+    
+    public string? SelectedGameVersion
+    {
+        get => _SelectedGameVersion;
+        set
+        {
+            _SelectedGameVersion = value;
+            ReloadFabricVersions();
+            OnPropertyChanged();
+        }
+    }
+    private string? _SelectedFabricVersion;
+    
+    public string? SelectedFabricVersion
+    {
+        get => _SelectedFabricVersion;
+        set
+        {
+            _SelectedFabricVersion = value;
+            OnPropertyChanged();
+        }
+    }
+
     private bool _VanillaInstallerVisible = false;
     public bool VanillaInstallerVisible
     {
@@ -71,8 +109,10 @@ public class VersionsVM : ViewModel
     }
     
     public ICommand OpenVanillaVersionInstaller { get; }
+    public ICommand OpenFabricVersionInstaller { get; }
     public ICommand CloseVersionInstaller { get; }
     public ICommand InstallVanillaVersion { get; }
+    public ICommand InstallFabricVersion { get; }
     public ICommand DeleteVersion { get; }
     public ICommand SelectVersion { get; }
     public VersionsVM()
@@ -85,9 +125,19 @@ public class VersionsVM : ViewModel
             ShowAvailableVersions();
 #pragma warning restore CS4014 // Because this call is not awaited, execution of the current method continues before the call is completed
         });
+        OpenFabricVersionInstaller = new RelayCommand(_ =>
+        {
+            FabricInstallerVisible = true;
+#pragma warning disable CS4014 // Because this call is not awaited, execution of the current method continues before the call is completed
+            ShowAvailableVersions();
+#pragma warning restore CS4014 // Because this call is not awaited, execution of the current method continues before the call is completed
+        });
         CloseVersionInstaller = new RelayCommand(_ =>
         {
             VanillaInstallerVisible = false;
+            FabricInstallerVisible = false;
+            FabricInstallerFabricVersions.Clear();
+            FabricInstallerGameVersions.Clear();
             AvailableVersions.Clear();
         });
         InstallVanillaVersion = new RelayCommand(async version =>
@@ -96,41 +146,23 @@ public class VersionsVM : ViewModel
             // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
             if ((version as MVersionMetadata) == null) return;
             VanillaInstallerVisible = false;
-            await App.Launcher.InstallVanillaVersion((MVersionMetadata)version, SkipAssets);
+            await App.Launcher.InstallVersion((MVersionMetadata)version, SkipAssets);
             LoadLocalVersions();
-            VanillaInstallerVisible = false;
             AvailableVersions.Clear();
         });
-        DeleteVersion = new RelayCommand( version =>
+        InstallFabricVersion = new RelayCommand(async (_) =>
         {
-            if ((version as MVersionMetadata) == null) return;
-            var localVersion = ((MVersionMetadata)version).Path;
-            if (App.Launcher.SelectedVersion?.Id == ((MVersionMetadata)version).GetVersion().Id)
-            {
-                App.Launcher.SelectedVersion = null;
-            }
-            RecursiveDelete(new FileInfo(localVersion).Directory);
-            void RecursiveDelete(DirectoryInfo baseDir)
-            {
-                if (!baseDir.Exists)
-                    return;
-                
-                foreach (var dir in baseDir.EnumerateDirectories())
-                {
-                    RecursiveDelete(dir);
-                }
-                
-                try
-                {
-                    baseDir.Delete(true);
-                }
-                catch (Exception ex) 
-                {
-                    Console.WriteLine(ex+"fallosz");
-                }
-            }
+            if (SelectedFabricVersion == null || SelectedGameVersion == null)
+                return;
+            FabricInstallerVisible = false;
+            await App.Launcher.InstallVersion(fabricVersions.First(o=>o.Name == "fabric-loader-"+SelectedFabricVersion+"-"+SelectedGameVersion), SkipAssets);
             LoadLocalVersions();
+            SelectedFabricVersion = null;
+            SelectedGameVersion = null;
+            FabricInstallerFabricVersions.Clear();
+            FabricInstallerGameVersions.Clear();
         });
+        DeleteVersion = new RelayCommand( version => deleteVersion(version as MVersionMetadata));
         SelectVersion = new RelayCommand(version =>
         {
             App.Launcher.SelectedVersion = (version as MVersionMetadata)?.GetVersion();
@@ -139,9 +171,39 @@ public class VersionsVM : ViewModel
             });
         });
     }
-
+    private void deleteVersion(MVersionMetadata? version)
+    {
+        if (version == null) return;
+        var localVersion = version.Path;
+        if (App.Launcher.SelectedVersion?.Id == version.GetVersion().Id)
+        {
+            App.Launcher.SelectedVersion = null;
+        }
+        RecursiveDelete(new FileInfo(localVersion).Directory);
+        void RecursiveDelete(DirectoryInfo baseDir)
+        {
+            if (!baseDir.Exists)
+                return;
+            
+            foreach (var dir in baseDir.EnumerateDirectories())
+            {
+                RecursiveDelete(dir);
+            }
+            
+            try
+            {
+                baseDir.Delete(true);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex+"fallosz");
+            }
+        }
+        LoadLocalVersions();
+    }
 
     private List<MVersionMetadata> mojangVersions = [];
+    private List<MVersionMetadata> fabricVersions = [];
     private void LoadLocalVersions()
     {
         App.Dispatcher.RunAsync(CoreDispatcherPriority.High, () =>
@@ -169,31 +231,46 @@ public class VersionsVM : ViewModel
             }
             foreach (var version in mojangVersions)
             {
-                if (!InstalledVersions.Any(o => o.Name == version.Name))
+                switch (version.MType)
                 {
-                    switch (version.MType)
-                    {
-                        case MVersionType.OldAlpha:
-                        case MVersionType.OldBeta:
-                            if (OldVisible)
-                            {
-                                AvailableVersions.Add(version);
-                            }
-                            break;
-                        case MVersionType.Snapshot:
-                            if (SnapshotsVisible)
-                            {
-                                AvailableVersions.Add(version);
-                            }
-                            break;
-                        case MVersionType.Release:
-                        case MVersionType.Custom:
+                    case MVersionType.OldAlpha:
+                    case MVersionType.OldBeta:
+                        if (OldVisible)
+                        {
                             AvailableVersions.Add(version);
-                            break;
-                    }
+                        }
+                        break;
+                    case MVersionType.Snapshot:
+                        if (SnapshotsVisible)
+                        {
+                            AvailableVersions.Add(version);
+                        }
+                        break;
+                    case MVersionType.Release:
+                    case MVersionType.Custom:
+                        AvailableVersions.Add(version);
+                        break;
                 }
             }
         }
+        if (FabricInstallerVisible)
+        {
+            if (fabricVersions.Count == 0)
+            {
+                fabricVersions.AddRange(await App.Launcher.FabricVersionLoader.GetVersionMetadatasAsync());
+            }
+            FabricInstallerGameVersions.Clear();
+            FabricInstallerGameVersions.AddRangeDistinct(fabricVersions.ConvertAll(o => o.Name.Split('-')[3]));
+            SelectedGameVersion = FabricInstallerGameVersions.First();
+        }
         VersionLoaderWorking = false;
+    }
+    
+    private void ReloadFabricVersions()
+    {
+        SelectedFabricVersion = null!;
+        FabricInstallerFabricVersions.Clear();
+        FabricInstallerFabricVersions.AddRangeDistinct(fabricVersions.Where(o => o.Name.Split('-')[3] == SelectedGameVersion).ToList().ConvertAll(o=>o.Name.Split('-')[2]));
+        SelectedFabricVersion = FabricInstallerFabricVersions.FirstOrDefault();
     }
 }

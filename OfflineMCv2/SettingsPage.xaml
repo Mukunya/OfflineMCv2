@@ -9,7 +9,7 @@
   <Page.Resources>
     <local:BooleanToVisibilityConverter x:Key="btvc"></local:BooleanToVisibilityConverter>
   </Page.Resources>
-  <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Padding="16" CornerRadius="4" Background="#111" RowSpacing="4">
+  <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Padding="16" CornerRadius="4" RowSpacing="4">
     <Grid.RowDefinitions>
       <RowDefinition />
       <RowDefinition />

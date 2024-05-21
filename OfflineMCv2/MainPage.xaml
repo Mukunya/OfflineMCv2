@@ -5,7 +5,7 @@
       xmlns:utu="using:Uno.Toolkit.UI"
       xmlns:um="using:Uno.Material"
       Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
-  <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Padding="16" CornerRadius="4" Background="#111" RowSpacing="4">
+  <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Padding="16" CornerRadius="4" RowSpacing="4">
     <Grid.RowDefinitions>
       <RowDefinition></RowDefinition>
       <RowDefinition></RowDefinition>

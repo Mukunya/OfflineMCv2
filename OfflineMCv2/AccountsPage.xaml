@@ -7,7 +7,7 @@
   <Page.Resources>
     <local:BooleanToVisibilityConverter x:Key="btvc"></local:BooleanToVisibilityConverter>
   </Page.Resources>
-  <Grid HorizontalAlignment="Center" VerticalAlignment="Center"  CornerRadius="4" Background="#111" RowSpacing="4">
+  <Grid HorizontalAlignment="Center" VerticalAlignment="Center"  CornerRadius="4" RowSpacing="4">
     <StackPanel utu:SafeArea.Insets="VisibleBounds"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"

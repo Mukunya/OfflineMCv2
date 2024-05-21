@@ -71,7 +71,11 @@ public class ConsoleViewModel:ViewModel
 
     private void Launcher_OutputReceived(object? sender, string e)
     {
-        messages.Enqueue(e);
+        try
+        {
+            messages.Enqueue(e);
+        } catch {}
+        
     }
     
     private void write(string s)

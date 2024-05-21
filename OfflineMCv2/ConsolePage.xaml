@@ -11,14 +11,20 @@
   <Page.Resources>
     <local:HalfConverter x:Key="half"></local:HalfConverter>
   </Page.Resources>
-  <Grid RenderTransformOrigin="0.5, 0.5">
-    <Grid.RenderTransform>
-      <RotateTransform Angle="180"></RotateTransform>
-    </Grid.RenderTransform>
-    <ListView ItemsSource="{Binding Messages}" HorizontalAlignment="Stretch">
+
+  <Grid RowSpacing="16" Padding="16">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"></RowDefinition>
+      <RowDefinition Height="*"></RowDefinition>
+    </Grid.RowDefinitions>
+    <TextBlock FontSize="20">Minecraft console</TextBlock>
+    <ListView Grid.Row="1" FlowDirection="RightToLeft" BorderBrush="{ThemeResource ApplicationForegroundThemeBrush}" BorderThickness="1" CornerRadius="8" Padding="8" ItemsSource="{Binding Messages}" HorizontalAlignment="Stretch" RenderTransformOrigin="0.5, 0.5">
+      <ListView.RenderTransform>
+        <RotateTransform Angle="180"></RotateTransform>
+      </ListView.RenderTransform>
       <ListView.ItemTemplate>
         <DataTemplate>
-          <TextBlock TextWrapping="Wrap" HorizontalAlignment="Right" Width="800"  Text="{Binding}" RenderTransformOrigin="0.5, 0.5">
+          <TextBlock FlowDirection="LeftToRight" HorizontalAlignment="Stretch" TextWrapping="Wrap" Width="800"  Text="{Binding}" RenderTransformOrigin="0.5, 0.5">
             <TextBlock.RenderTransform>
               <RotateTransform Angle="180"></RotateTransform>
             </TextBlock.RenderTransform>

@@ -65,7 +65,7 @@
     <ContentDialog Visibility="{Binding Converter={StaticResource btvc}, Path=VanillaInstallerVisible}">
       <StackPanel Spacing="4">
         <TextBlock FontSize="20">Install vanilla version</TextBlock>
-        <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding AvailableVersions}" x:Name="vanillaPicker"></ComboBox>
+        <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding AvailableVersions}" x:Name="vanillaPicker" Visibility="{Binding Converter={StaticResource btvc},ConverterParameter=Reverse,Path=VersionLoaderWorking}"></ComboBox>
         <ProgressBar IsIndeterminate="True" Visibility="{Binding Converter={StaticResource btvc},Path=VersionLoaderWorking}"></ProgressBar>
         <CheckBox IsChecked="{Binding SkipAssets, Mode=TwoWay}">Skip downloading optional assets</CheckBox>
         <Grid>
@@ -76,14 +76,14 @@
           <CheckBox IsChecked="{Binding OldVisible, Mode=TwoWay}">Show old alpha/beta</CheckBox>
           <CheckBox Grid.Column="1" IsChecked="{Binding SnapshotsVisible,Mode=TwoWay}">Show snapshots</CheckBox>
         </Grid>
-        <Grid ColumnSpacing="4" Visibility="{Binding Converter={StaticResource btvc},ConverterParameter=Reverse, Path=VersionLoaderWorking}">
+        <Grid ColumnSpacing="4">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"></ColumnDefinition>
             <ColumnDefinition Width="*"></ColumnDefinition>
             <ColumnDefinition Width="*"></ColumnDefinition>
           </Grid.ColumnDefinitions>
           <Button Grid.Column="1" HorizontalAlignment="Stretch" Command="{Binding CloseVersionInstaller}">Cancel</Button>
-          <Button Grid.Column="2" HorizontalAlignment="Stretch" Command="{Binding InstallVanillaVersion}" CommandParameter="{Binding ElementName=vanillaPicker,Path=SelectedItem}">Install</Button>
+          <Button Grid.Column="2" HorizontalAlignment="Stretch" Visibility="{Binding Converter={StaticResource btvc},ConverterParameter=Reverse,Path=VersionLoaderWorking}" Command="{Binding InstallVanillaVersion}" CommandParameter="{Binding ElementName=vanillaPicker,Path=SelectedItem}">Install</Button>
         </Grid>
       </StackPanel>
     </ContentDialog>

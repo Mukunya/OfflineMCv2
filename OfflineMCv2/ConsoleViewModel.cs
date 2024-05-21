@@ -39,17 +39,19 @@ public class ConsoleViewModel:ViewModel
                                             $" {log.Attribute(XName.Get("level")).Value}: [{log.Attribute(XName.Get("thread")).Value}] " +
                                             $"{log.Value}";
                             log = null!;
-                            //if (!output.Contains("Missing sound for event"))
-                            //{
+                            if (!output.Contains("Missing sound for event"))
+                            {
                                 write(output);
-                            //}
-                            
+                                await Task.Delay(35);
+                            }
                         }
                         lastmessage = "";
                     }
-                } 
-                await Task.Delay(75);
-                
+                }
+                else
+                {
+                    await Task.Delay(20);
+                }
             }
         });
     }

@@ -21,7 +21,7 @@ namespace OfflineMCv2
 {
     public class MainPageVM:ViewModel
     {
-
+        private string _overrideVersion;
         private string? _imageUrl;
         private bool _showImage;
         public ObservableCollection<MSession> Accounts { get; set; } = [];
@@ -53,7 +53,7 @@ namespace OfflineMCv2
         
         public MVersion? SelectedVersion
         {
-            get => App.Launcher.SelectedVersion;
+            get => Versions.FirstOrDefault(o=> o.Id == _overrideVersion) ?? App.Launcher.SelectedVersion;
             set
             {
                 App.Launcher.SelectedVersion = value;
@@ -72,14 +72,16 @@ namespace OfflineMCv2
         
         public MainPageVM()
         {
+            JObject settings = JObject.Parse(File.ReadAllText("settings.json"));
+            _overrideVersion = settings["overrideVersion"]?.ToString();
             foreach (var metadata in App.Launcher.LocalVersionLoader.GetVersionMetadatas())
             {
                 var version = metadata.GetVersion();
                 Versions.Add(version);
-                if (version.Id == SelectedVersion?.Id)
+               /* if (version.Id == SelectedVersion?.Id)
                 {
                     SelectedVersion = version;
-                }
+                }*/
             }
             
             if (App.Launcher.SelectedAccount?.UserType == "Microsoft")

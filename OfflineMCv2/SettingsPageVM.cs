@@ -2,12 +2,18 @@ using System.Xml.Linq;
 using Newtonsoft.Json.Linq;
 using Windows.UI.Core;
 using Microsoft.UI.Composition;
+using CmlLib.Core.Version;
+using System.Collections.ObjectModel;
+using System.Runtime.CompilerServices;
 
 namespace OfflineMCv2;
 public class SettingsPageVM:ViewModel
 {
+    public string overrideVersion;
     public ICommand Back { get; }
     public const string SettingsFile = "settings.json";
+    private JObject SettingsRead;
+    private bool _enableOverrides;
     private JObject LaunchOptions;
     public int MinimumRam
     {
@@ -73,13 +79,55 @@ public class SettingsPageVM:ViewModel
             OnPropertyChanged();
         }
     }
+    public bool EnableOverrides
+    {
+        get => _enableOverrides;
+        set
+        {
+            _enableOverrides = value;
+            if (!value)
+            {
+                SelectedVersion = null;
+            }
+            OnPropertyChanged(nameof(EnableOverrides));
+            OnPropertyChanged(nameof(SelectedVersion));
+        }
+    }
+    
+
+    public ObservableCollection<MVersion> Versions { get; set; } = [];
+    public MVersion? SelectedVersion
+    {
+        get
+        {
+           return (overrideVersion == null)
+                ? null
+                : Versions.First(o => o.Id == overrideVersion);
+        }
+        set
+        {
+            overrideVersion = value?.Id;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(EnableOverrides));
+        }
+    }
     public void Save()
     {
         LaunchOptions = JObject.FromObject(App.Launcher.LaunchOption); 
+        LaunchOptions.Add("overrideVersion",overrideVersion);
         File.WriteAllText(SettingsFile,LaunchOptions.ToString());
     }
     public SettingsPageVM()
     {
+        SettingsRead = JObject.Parse(File.ReadAllText(SettingsFile));
+        overrideVersion = SettingsRead["overrideVersion"]?.ToString();
+        EnableOverrides = SettingsRead["overrideVersion"].ToObject<object>() != null;
+        foreach (var metadata in App.Launcher.LocalVersionLoader.GetVersionMetadatas())
+        {
+            var version = metadata.GetVersion();
+            Versions.Add(version);
+        }
+        OnPropertyChanged(nameof(SelectedVersion));
         Back = new RelayCommand(_ =>
         {
             App.Dispatcher.RunAsync(CoreDispatcherPriority.High, () =>
@@ -88,5 +136,6 @@ public class SettingsPageVM:ViewModel
                 App.Navigate(typeof(MainPage));
             });
         });
+
     }
 }

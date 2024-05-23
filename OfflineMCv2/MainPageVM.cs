@@ -72,8 +72,11 @@ namespace OfflineMCv2
         
         public MainPageVM()
         {
-            JObject settings = JObject.Parse(File.ReadAllText("settings.json"));
-            _overrideVersion = settings["overrideVersion"]?.ToString();
+            if (File.Exists("settings.json"))
+            {
+                JObject settings = JObject.Parse(File.ReadAllText("settings.json"));
+                _overrideVersion = settings["overrideVersion"]?.ToString();
+            }
             foreach (var metadata in App.Launcher.LocalVersionLoader.GetVersionMetadatas())
             {
                 var version = metadata.GetVersion();

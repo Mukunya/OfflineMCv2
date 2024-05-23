@@ -65,13 +65,6 @@ namespace OfflineMCv2
         private JObject LaunchOptions;
         public Launcher()
         {
-            if (!File.Exists(SettingsFile))
-            {
-                LaunchOptions = JObject.FromObject(App.Launcher.LaunchOption);
-                LaunchOptions.Add("overrideVersion", null);
-                File.WriteAllText(SettingsFile, LaunchOptions.ToString());
-            }
-            
             if (File.Exists("account.json"))
             {
                 using (Stream s = File.OpenRead("account.json"))
@@ -124,6 +117,9 @@ namespace OfflineMCv2
                 LaunchOption.JavaPath = "included";
                 LaunchOption.VersionType = "OfflineMC";
                 LaunchOption.GameLauncherName = "OfflineMC";
+                LaunchOptions = JObject.FromObject(LaunchOption);
+                LaunchOptions.Add("overrideVersion", null);
+                File.WriteAllText(SettingsFile, LaunchOptions.ToString());
             }
         }
         public void Downloader_ChangeProgress(object? _, ProgressChangedEventArgs e) => ProgressChanged?.Invoke(this, e);

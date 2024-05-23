@@ -26,6 +26,6 @@ public sealed partial class MainPage : Page
     private void SetWindowSize()
     {
             var appView = Windows.UI.ViewManagement.ApplicationView.GetForCurrentView();
-            appView.TryResizeView(new Windows.Foundation.Size(300, 300));
+            appView.TryResizeView(new Windows.Foundation.Size(600, 450));
     }
 }

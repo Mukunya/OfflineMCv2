@@ -27,11 +27,17 @@ namespace OfflineMCv2
 		public VersionsPage()
         {
             DataContext = new VersionsVM();
-			this.InitializeComponent();
+            SetWindowSize();
+            this.InitializeComponent();
 		}
         private void Back_OnClick(object sender, RoutedEventArgs e)
         {
             Frame.Navigate(typeof(MainPage));
         }
-}
+        private void SetWindowSize()
+        {
+            var appView = Windows.UI.ViewManagement.ApplicationView.GetForCurrentView();
+            appView.TryResizeView(new Windows.Foundation.Size(300, 400));
+        }
+    }
 }

@@ -7,6 +7,7 @@ public sealed partial class MainPage : Page
     public MainPage()
     {
         this.InitializeComponent();
+        SetWindowSize();
         this.DataContext = new MainPageVM();
     }
     private void Accounts_OnClick(object sender, RoutedEventArgs e)
@@ -21,5 +22,10 @@ public sealed partial class MainPage : Page
     private void Versions_OnClick(object sender, RoutedEventArgs e)
     {
         Frame.Navigate(typeof(VersionsPage));
+    }
+    private void SetWindowSize()
+    {
+            var appView = Windows.UI.ViewManagement.ApplicationView.GetForCurrentView();
+            appView.TryResizeView(new Windows.Foundation.Size(300, 300));
     }
 }

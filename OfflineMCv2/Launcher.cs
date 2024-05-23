@@ -23,6 +23,7 @@ using CmlLib.Utils;
 using Windows.Foundation;
 using Windows.UI.Notifications;
 using CmlLib.Core.Installer.FabricMC;
+using Newtonsoft.Json.Linq;
 
 namespace OfflineMCv2
 {
@@ -60,8 +61,17 @@ namespace OfflineMCv2
         public LocalVersionLoader LocalVersionLoader;
         public MojangVersionLoader MojangVersionLoader;
         public FabricVersionLoader FabricVersionLoader;
+        public const string SettingsFile = "settings.json";
+        private JObject LaunchOptions;
         public Launcher()
         {
+            if (!File.Exists(SettingsFile))
+            {
+                LaunchOptions = JObject.FromObject(App.Launcher.LaunchOption);
+                LaunchOptions.Add("overrideVersion", null);
+                File.WriteAllText(SettingsFile, LaunchOptions.ToString());
+            }
+            
             if (File.Exists("account.json"))
             {
                 using (Stream s = File.OpenRead("account.json"))

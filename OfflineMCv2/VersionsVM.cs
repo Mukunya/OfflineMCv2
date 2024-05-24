@@ -271,6 +271,7 @@ public class VersionsVM : ViewModel
                             }
                         }
                         
+                        RecursiveDelete(new DirectoryInfo(temp));
                     }
                     else
                     {
